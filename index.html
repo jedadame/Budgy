@@ -1,184 +1,1348 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Expense Tracker</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0e9f8e">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Expenses">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Discipline" />
+<meta name="theme-color" content="#080808" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+<title>Discipline Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#eef2f5;--card:#fff;--ink:#14213d;--mute:#6b7787;--line:#dde3ea;--acc:#0e9f8e;--accink:#fff;--bad:#d64545}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1622;--card:#182233;--ink:#e8eef6;--mute:#92a0b3;--line:#263349;--acc:#2dd4bf;--accink:#06231f;--bad:#f28b8b}}
-:root[data-theme="dark"]{--bg:#0f1622;--card:#182233;--ink:#e8eef6;--mute:#92a0b3;--line:#263349;--acc:#2dd4bf;--accink:#06231f;--bad:#f28b8b}
-html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
-*,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:520px;margin:0 auto;padding:16px 16px 90px}
-h1{font-size:22px;margin:4px 0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-.amt{display:flex;align-items:center;gap:6px;font-size:44px;font-weight:700}
-.amt input{font:inherit;width:100%;border:0;background:none;color:var(--ink);outline:none;min-width:0}
-input.txt,select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
-.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:9px 13px;border-radius:99px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
-.btn{width:100%;margin-top:12px;padding:14px;font:inherit;font-weight:700;font-size:17px;border:0;border-radius:12px;background:var(--acc);color:var(--accink);cursor:pointer}
-.btn:disabled{opacity:.4}
-.msg{min-height:22px;margin-top:10px;color:var(--acc);font-weight:600;text-align:center}
-.row{display:flex;gap:8px;margin-bottom:10px}
-.row>*{flex:1}
-.total{font-size:30px;font-weight:700;margin:2px 0 0}
-.mute{color:var(--mute);font-size:14px}
-.entry{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
-.entry:first-child{border-top:0}
-.dot{width:10px;height:10px;border-radius:50%;flex:none}
-.entry .m{flex:1;min-width:0}
-.entry .m b{display:block}
-.entry .m span{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-.x{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;padding:4px 8px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.grid .card{margin:0;padding:12px}
-.bar{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:14px}
-.bar .l{width:92px;flex:none}
-.bar .t{flex:1;height:14px;background:var(--bg);border-radius:7px;overflow:hidden}
-.bar .t i{display:block;height:100%;border-radius:7px}
-.bar .v{width:64px;text-align:right;flex:none}
-.days{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:8px}
-.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--mute)}
-.days i{display:block;width:100%;background:var(--acc);border-radius:6px 6px 0 0;min-height:2px}
-.empty{color:var(--mute);text-align:center;padding:18px 0}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;padding:14px 4px;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;cursor:pointer}
-nav button[aria-selected="true"]{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-[hidden]{display:none!important}
+  :root { box-sizing: border-box; }
+  html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body { margin: 0; background: #080808; height: 100%; -webkit-tap-highlight-color: transparent; }
+  #root { height: 100%; }
+  input, textarea, select, button { box-sizing: border-box; }
+  select { -webkit-appearance: none; appearance: none; }
+  /* iOS Safari auto-zooms the page when a focused input's font-size is under
+     16px. The !important here is needed to win over the smaller inline font
+     sizes on individual inputs without having to touch every one of them. */
+  input, textarea, select { font-size: 16px !important; }
+
+  /* Satisfying, springy tap feedback — used everywhere something is checked or pressed */
+  .goal-check, .check-box { transition: transform .16s cubic-bezier(.34,1.56,.64,1), background .15s ease, border-color .15s ease; }
+  .goal-check:active, .check-box:active { transform: scale(0.8); }
+
+  button { transition: transform .12s cubic-bezier(.34,1.56,.64,1), opacity .12s ease; }
+  button:active:not(:disabled) { transform: scale(0.94); }
+
+  /* Rows you tap to toggle (tasks, habits, journal cards) get a gentle press + settle */
+  .row-tap { transition: transform .12s cubic-bezier(.34,1.56,.64,1), background-color .15s ease; border-radius: 10px; }
+  .row-tap:active { transform: scale(0.985); background-color: rgba(255,255,255,0.03); }
+
+  /* Soft fade-in when a tab or view mounts, so switches feel intentional, not instant */
+  @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .view-in { animation: viewIn .3s cubic-bezier(.16,1,.3,1); }
 </style>
 </head>
 <body>
-<main>
- <section id="t0">
-  <h1>Add expense</h1>
-  <div class="card">
-   <label class="amt"><span>$</span><input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" aria-label="Amount"></label>
-  </div>
-  <div class="card">
-   <div class="mute">Category</div>
-   <div class="chips" id="chips"></div>
-   <input class="txt" id="note" type="text" placeholder="Note (optional)" maxlength="60">
-   <button class="btn" id="add" disabled>Add expense</button>
-   <div class="msg" id="msg" aria-live="polite"></div>
-  </div>
- </section>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
 
- <section id="t1" hidden>
-  <h1>Entries</h1>
-  <div class="row">
-   <select id="per" aria-label="Time period">
-    <option value="today">Today</option><option value="week">This week</option>
-    <option value="month" selected>This month</option><option value="year">This year</option><option value="all">All time</option>
-   </select>
-   <select id="cat" aria-label="Category"></select>
-  </div>
-  <div class="card"><div class="mute" id="lbl">Spent</div><div class="total" id="tot">$0.00</div></div>
-  <div class="card" id="list"></div>
- </section>
+const C = {
+  bg: "#080808", bgCard: "#111", bgRaised: "#181818",
+  border: "#1E1E1E", borderMid: "#2A2A2A",
+  yellow: "#F5C800", yellowDim: "#A88900", yellowGlow: "rgba(245,200,0,0.10)", yellowGlowStrong: "rgba(245,200,0,0.18)",
+  text: "#F0F0F0", textMid: "#888", textDim: "#444",
+  green: "#3DBA6F", red: "#E05555", blue: "#4A90D9", purple: "#9B6DFF", orange: "#FF8C42",
+};
 
- <section id="t2" hidden>
-  <h1>Stats</h1>
-  <div class="grid" id="kpis"></div>
-  <div class="card"><b>Last 7 days</b><div class="days" id="days"></div></div>
-  <div class="card">
-   <div class="row" style="align-items:center;margin-bottom:4px"><b>By category</b>
-    <select id="per2" aria-label="Period for categories"><option value="week">This week</option><option value="month" selected>This month</option><option value="year">This year</option><option value="all">All time</option></select></div>
-   <div id="bars"></div>
-  </div>
- </section>
-</main>
+const TODAY = new Date();
+const DAY_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmtS = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const RANGE_OPTIONS = [7, 14, 30, 60, 90];
 
-<nav role="tablist">
- <button role="tab" aria-selected="true" data-t="0">Add</button>
- <button role="tab" aria-selected="false" data-t="1">Entries</button>
- <button role="tab" aria-selected="false" data-t="2">Stats</button>
-</nav>
+const selectStyle = { background: C.bgRaised, color: C.text, border: `1px solid ${C.border}`, borderRadius: 9, padding: "6px 10px", fontSize: 11, fontWeight: 700, fontFamily: "inherit", cursor: "pointer", outline: "none" };
+const manageBtnStyle = (active) => ({ background: active ? C.yellow : C.bgCard, color: active ? "#000" : C.textMid, border: `1px solid ${active ? C.yellow : C.borderMid}`, borderRadius: 9, padding: "5px 12px", fontWeight: 700, fontSize: 11, cursor: "pointer", fontFamily: "inherit" });
+const miniInputStyle = { background: C.bgRaised, border: `1px solid ${C.border}`, borderRadius: 6, padding: "6px 10px", color: C.text, fontSize: 13, fontFamily: "inherit", outline: "none" };
+const iconBtnStyle = { width: 34, height: 34, borderRadius: 10, background: C.bgCard, border: `1px solid ${C.borderMid}`, color: C.text, fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 };
 
+// ─── Shared UI ──────────────────────────────────────────────────────────────
+function Bar({ pct, color = C.yellow, h = 6 }) {
+  return (
+    <div style={{ height: h, borderRadius: 99, background: C.bgRaised, overflow: "hidden" }}>
+      <div style={{ height: "100%", width: `${Math.min(pct, 100)}%`, background: color, borderRadius: 99, transition: "width 0.7s cubic-bezier(.4,0,.2,1)" }} />
+    </div>
+  );
+}
+function Label({ children, style }) {
+  return <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", color: C.textDim, textTransform: "uppercase", ...style }}>{children}</div>;
+}
+function Card({ children, style, glow }) {
+  return (
+    <div style={{ background: C.bgCard, border: `1px solid ${glow ? C.yellow+"44" : C.border}`, borderRadius: 16, padding: 16, marginBottom: 10, boxShadow: glow ? `0 0 24px ${C.yellowGlow}` : "0 2px 10px rgba(0,0,0,0.28)", ...style }}>{children}</div>
+  );
+}
+function Chip({ children, color = C.yellow, size = 12 }) {
+  return <span style={{ display:"inline-flex", alignItems:"center", padding:"3px 9px", borderRadius:99, fontSize:size, fontWeight:700, background:color+"20", color, border:`1px solid ${color}30` }}>{children}</span>;
+}
+function SL({ children, style }) {
+  return <Label style={{ marginBottom: 10, marginTop: 22, ...style }}>{children}</Label>;
+}
+function FilterChip({ active, onClick, children }) {
+  return (
+    <button onClick={onClick} style={{ padding: "6px 12px", borderRadius: 9, background: active ? C.yellow : C.bgCard, color: active ? "#000" : C.textMid, border: `1px solid ${active ? C.yellow : C.border}`, fontSize: 11, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", flexShrink: 0, whiteSpace: "nowrap" }}>
+      {children}
+    </button>
+  );
+}
+function Toggle({ on, onClick }) {
+  return (
+    <button onClick={onClick} style={{ width: 44, height: 26, borderRadius: 99, background: on ? C.yellow : C.bgRaised, border: `1px solid ${on ? C.yellow : C.borderMid}`, position: "relative", cursor: "pointer", flexShrink: 0, padding: 0 }}>
+      <div style={{ position: "absolute", top: 2, left: on ? 20 : 2, width: 20, height: 20, borderRadius: "50%", background: on ? "#000" : C.textDim, transition: "left 0.15s" }} />
+    </button>
+  );
+}
+
+// ─── Drag-to-reorder ──────────────────────────────────────────────────────────
+// Listeners are attached natively on the handle element itself (not via React
+// props / window) because (1) React registers touchstart as passive, so it
+// can't stop the page from scrolling, and (2) when rows swap, React moves DOM
+// nodes, and iOS stops bubbling touch events to window if the touched element
+// gets moved mid-gesture. Events fired on the original touch target keep
+// working regardless, so we listen there.
+function useReorder(itemCount, onReorder) {
+  const containerRef = useRef(null);
+  const latest = useRef({});
+  latest.current = { itemCount, onReorder };
+  const [drag, setDrag] = useState(null); // { index, offset }
+
+  const begin = (index, startY, el, isTouch) => {
+    const row = containerRef.current && containerRef.current.children[index];
+    const info = { origIndex: index, current: index, startY, rowH: (row && row.getBoundingClientRect().height) || 50 };
+    const getY = (e) => (e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY);
+    const target = isTouch ? el : window;
+    const moveEvt = isTouch ? "touchmove" : "mousemove";
+    const move = (e) => {
+      if (e.cancelable) e.preventDefault();
+      const total = getY(e) - info.startY;
+      const shift = Math.round(total / info.rowH);
+      const remainder = total - shift * info.rowH;
+      const to = Math.min(latest.current.itemCount - 1, Math.max(0, info.origIndex + shift));
+      if (to !== info.current) { latest.current.onReorder(info.current, to); info.current = to; }
+      setDrag({ index: info.current, offset: remainder });
+    };
+    const end = () => {
+      target.removeEventListener(moveEvt, move);
+      if (isTouch) { el.removeEventListener("touchend", end); el.removeEventListener("touchcancel", end); }
+      else window.removeEventListener("mouseup", end);
+      document.body.style.userSelect = "";
+      setDrag(null);
+    };
+    target.addEventListener(moveEvt, move, { passive: false });
+    if (isTouch) { el.addEventListener("touchend", end); el.addEventListener("touchcancel", end); }
+    else window.addEventListener("mouseup", end);
+    document.body.style.userSelect = "none";
+    setDrag({ index, offset: 0 });
+  };
+
+  const rowStyle = (index) => drag && drag.index === index
+    ? { transform: `translateY(${drag.offset}px)`, position: "relative", zIndex: 50, background: C.bgRaised, boxShadow: "0 10px 24px rgba(0,0,0,0.55)", borderRadius: 10 }
+    : {};
+
+  return { containerRef, begin, rowStyle };
+}
+// Splice helper for the onReorder callback a list passes to useReorder.
+const reorderArray = (arr, from, to) => { const c = [...arr]; const [m] = c.splice(from, 1); c.splice(to, 0, m); return c; };
+function DragHandle({ reorder, index }) {
+  const ref = useRef(null);
+  const props = useRef({}); props.current = { reorder, index };
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const onTouch = (e) => { e.preventDefault(); e.stopPropagation(); props.current.reorder.begin(props.current.index, e.touches[0].clientY, el, true); };
+    const onMouse = (e) => { e.preventDefault(); e.stopPropagation(); props.current.reorder.begin(props.current.index, e.clientY, el, false); };
+    el.addEventListener("touchstart", onTouch, { passive: false });
+    el.addEventListener("mousedown", onMouse);
+    return () => { el.removeEventListener("touchstart", onTouch); el.removeEventListener("mousedown", onMouse); };
+  }, []);
+  return (
+    <span ref={ref} onClick={e => e.stopPropagation()}
+      style={{ touchAction: "none", cursor: "grab", color: C.textDim, fontSize: 18, padding: "8px 6px", margin: "-8px -2px", flexShrink: 0, lineHeight: 1, userSelect: "none", WebkitUserSelect: "none" }}>⠿</span>
+  );
+}
+
+// ─── Data ─────────────────────────────────────────────────────────────────────
+const TOPICS = [
+  "What would you tell your 15-year-old self?",
+  "Why is discipline more important than motivation?",
+  "Describe your perfect day in 60 seconds.",
+  "What's one belief you've changed your mind on?",
+  "How do you define success right now?",
+  "What fear are you currently facing?",
+  "Why do most people never reach their potential?",
+  "What's the hardest thing you've ever done?",
+];
+
+const INIT_HABITS = [];
+const INIT_GOALS = [];
+const GOAL_COLORS = [C.yellow, C.purple, C.blue, C.green, C.orange, C.red];
+
+// Goals are simple SMART goals, not numeric — they're all pegged to the current
+// quarter automatically. No per-goal deadline picker; just "days left this quarter."
+const CURRENT_QUARTER = Math.floor(TODAY.getMonth() / 3) + 1;
+const QUARTER_END = new Date(TODAY.getFullYear(), Math.floor(TODAY.getMonth() / 3) * 3 + 3, 0);
+const QUARTER_DAYS_LEFT = Math.max(0, Math.ceil((QUARTER_END - TODAY) / 86400000));
+
+const dateKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+const hasEntryOn = (entries, d) => entries.some(e => sameDay(e.date, d));
+
+// Day-score calendar (monthly heatmap + mood trend) — derived live from saved
+// journal entries instead of a separate mock dataset that could drift out of sync.
+const buildCalData = (entries) => {
+  const data = {};
+  entries.forEach(e => {
+    const total = e.habitsTotal || 0, hit = e.habitsDone || 0;
+    const score = total === 0 ? (e.mood >= 8 ? "great" : e.mood >= 6 ? "ok" : "bad")
+      : hit === total ? "great" : hit >= total / 2 ? "ok" : hit > 0 ? "bad" : "miss";
+    data[dateKey(e.date)] = { mood: e.mood, score, summary: total ? `${hit}/${total} habits` : "Logged", habitsHit: hit };
+  });
+  return data;
+};
+
+// Per-habit day-by-day completion, derived from each entry's habit snapshot
+// at the time it was saved — replaces the old mutable HABIT_HISTORY object.
+const buildHabitDays = (habitId, entries, days = 30) => {
+  const map = {};
+  entries.forEach(e => { const rec = (e.habitsSnapshot || []).find(h => h.id === habitId); if (rec) map[dateKey(e.date)] = rec.done; });
+  return Array.from({ length: days }, (_, i) => { const d = new Date(TODAY); d.setDate(TODAY.getDate() - (days - 1 - i)); return { date: d, done: !!map[dateKey(d)] }; });
+};
+
+const currentStreak = (entries) => {
+  let streak = 0, d = new Date(TODAY);
+  while (entries.some(e => sameDay(e.date, d))) { streak++; d.setDate(d.getDate() - 1); }
+  return streak;
+};
+
+// ─── Interactive line chart with hover tooltip ───────────────────────────────
+function InteractiveChart({ data, valueKey, color, height = 90, unit = "" }) {
+  const [hover, setHover] = useState(null);
+  if (!data || data.length === 0) {
+    return (
+      <div style={{ height, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: C.textDim, fontWeight: 600 }}>
+        No data yet
+      </div>
+    );
+  }
+  const values = data.map(d => d[valueKey]);
+  const max = Math.max(...values), min = Math.min(...values);
+  const range = max - min || 1;
+  const w = 100, h = height;
+  const pts = data.map((d, i) => ({ x: (i / Math.max(data.length - 1, 1)) * w, y: h - ((d[valueKey] - min) / range) * (h * 0.75) - h * 0.12, raw: d }));
+  const path = pts.map((p, i) => i === 0 ? `M${p.x},${p.y}` : `L${p.x},${p.y}`).join(" ");
+  const gradId = `grad-${color.replace("#", "")}-${valueKey}`;
+
+  const handleMove = (clientX, rect) => {
+    const relX = ((clientX - rect.left) / rect.width) * w;
+    let idx = 0, best = Infinity;
+    pts.forEach((p, i) => { const d = Math.abs(p.x - relX); if (d < best) { best = d; idx = i; } });
+    setHover(idx);
+  };
+  const hp = hover !== null ? pts[hover] : null;
+
+  return (
+    <div style={{ position: "relative" }}>
+      <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", height, display: "block" }} preserveAspectRatio="none"
+        onMouseMove={(e) => handleMove(e.clientX, e.currentTarget.getBoundingClientRect())}
+        onMouseLeave={() => setHover(null)}
+        onTouchStart={(e) => e.touches[0] && handleMove(e.touches[0].clientX, e.currentTarget.getBoundingClientRect())}
+        onTouchMove={(e) => e.touches[0] && handleMove(e.touches[0].clientX, e.currentTarget.getBoundingClientRect())}
+        onTouchEnd={() => setHover(null)}>
+        <defs><linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity="0.3" /><stop offset="100%" stopColor={color} stopOpacity="0" />
+        </linearGradient></defs>
+        <path d={`${path} L${pts[pts.length - 1].x},${h} L${pts[0].x},${h} Z`} fill={`url(#${gradId})`} />
+        <path d={path} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        {hp && <line x1={hp.x} y1="0" x2={hp.x} y2={h} stroke={color} strokeWidth="0.5" strokeDasharray="2,2" opacity="0.5" />}
+        {pts.map((p, i) => (hover === i || (hover === null && i === pts.length - 1)) &&
+          <circle key={i} cx={p.x} cy={p.y} r="2.5" fill={color} />
+        )}
+      </svg>
+      {hp && (
+        <div style={{ position: "absolute", left: `${Math.min(Math.max(hp.x, 14), 86)}%`, top: 0, transform: "translateX(-50%)", background: C.bgRaised, border: `1px solid ${color}66`, borderRadius: 8, padding: "4px 8px", fontSize: 11, fontWeight: 700, color: C.text, whiteSpace: "nowrap", pointerEvents: "none" }}>
+          {hp.raw[valueKey]}{unit} · {MONTH_NAMES[hp.raw.date.getMonth()]} {hp.raw.date.getDate()}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Reflect card: mood → journal text (compact) → progress photo → voice ───
+// Everything here is always visible and never expands. Tapping the expand
+// icon on the journal text opens the barebones full-screen writer below.
+function ReflectCard({ mood, setMood, journalText, setJournalText, progressPhoto, setProgressPhoto, handleProgressPhoto, settings,
+  onExpand, recording, audioBlob, audioTimer, audioDuration, audioMode, setAudioMode, topic, setTopic, rerollTopic,
+  startRec, stopRec, resetAudio, weightInput, setWeightInput }) {
+  const moodEmoji = mood >= 8 ? "🔥" : mood >= 6 ? "😐" : "💀";
+  return (
+    <div>
+      <div style={{ display: "flex", alignItems: "center", gap: 14, paddingBottom: 14, borderBottom: `1px solid ${C.border}` }}>
+        <span style={{ fontSize: 32 }}>{moodEmoji}</span>
+        <div style={{ flex: 1 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+            <span style={{ fontSize: 13, fontWeight: 600 }}>Mood</span>
+            <span style={{ fontSize: 16, fontWeight: 900, color: mood >= 8 ? C.yellow : mood >= 6 ? C.textMid : C.red }}>{mood}/10</span>
+          </div>
+          <input type="range" min={1} max={10} value={mood} onChange={e => setMood(+e.target.value)} style={{ width: "100%", accentColor: C.yellow, cursor: "pointer" }} />
+        </div>
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 14 }}>
+        <span style={{ fontSize: 12, fontWeight: 600, color: C.textMid, width: 84, flexShrink: 0 }}>Bodyweight</span>
+        <input type="number" inputMode="decimal" value={weightInput} onChange={e => setWeightInput(e.target.value)} placeholder="optional, lbs" style={{ flex: 1, background: C.bgRaised, border: `1px solid ${C.border}`, borderRadius: 8, padding: "8px 10px", color: C.text, fontSize: 13, outline: "none", fontFamily: "inherit" }} />
+      </div>
+
+      <div style={{ marginTop: 16 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+          <Label style={{ marginBottom: 0 }}>Journal</Label>
+          <button onClick={onExpand} style={{ ...iconBtnStyle, width: 28, height: 28, fontSize: 13, borderRadius: 8 }}>⤢</button>
+        </div>
+        <textarea value={journalText} onChange={e => setJournalText(e.target.value)} onFocus={onExpand} readOnly placeholder="What happened today? Don't filter it." rows={6} style={{ width: "100%", background: C.bgRaised, border: `1px solid ${C.borderMid}`, borderRadius: 10, padding: "14px", color: C.text, fontSize: 14, fontFamily: "inherit", lineHeight: 1.7, outline: "none", resize: "none", boxSizing: "border-box", cursor: "pointer" }} />
+        <div style={{ fontSize: 11, color: C.textDim, textAlign: "right", marginTop: 4 }}>{journalText.split(/\s+/).filter(Boolean).length} words</div>
+      </div>
+
+      {settings.photo && (
+        <div style={{ marginTop: 16 }}>
+          <Label style={{ marginBottom: 8 }}>Progress Photo</Label>
+          {progressPhoto ? (
+            <div style={{ position: "relative" }}>
+              <img src={progressPhoto} alt="Progress" style={{ width: "100%", maxHeight: 200, objectFit: "cover", borderRadius: 12, display: "block" }} />
+              <button onClick={() => setProgressPhoto(null)} style={{ position: "absolute", top: 8, right: 8, background: "rgba(0,0,0,0.6)", border: "none", color: "#fff", borderRadius: 8, width: 28, height: 28, fontSize: 16, cursor: "pointer" }}>×</button>
+            </div>
+          ) : (
+            <label style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "20px 0", borderRadius: 12, border: `1px dashed ${C.borderMid}`, cursor: "pointer" }}>
+              <input type="file" accept="image/*" onChange={handleProgressPhoto} style={{ display: "none" }} />
+              <span style={{ fontSize: 24 }}>📸</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: C.text }}>Add today's progress photo</span>
+            </label>
+          )}
+        </div>
+      )}
+
+      {settings.voice && (
+        <div style={{ marginTop: 16 }}>
+          <Label style={{ marginBottom: 8 }}>Voice note</Label>
+          <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
+            {[["day", "🎙 Day recap"], ["impromptu", "🎤 60s drill"]].map(([m, l]) => (
+              <button key={m} onClick={() => setAudioMode(m)} style={{ flex: 1, padding: "8px 0", borderRadius: 10, background: audioMode === m ? C.yellow : C.bgRaised, color: audioMode === m ? "#000" : C.textMid, border: `1px solid ${audioMode === m ? C.yellow : C.border}`, fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>{l}</button>
+            ))}
+          </div>
+          {audioMode === "impromptu" && (
+            <div style={{ display: "flex", alignItems: "flex-start", gap: 8, background: C.bgRaised, borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}>
+              <div style={{ flex: 1, fontSize: 12, color: C.yellow, fontWeight: 600, lineHeight: 1.5 }}>"{topic}"</div>
+              <button onClick={rerollTopic} style={{ background: "transparent", border: `1px solid ${C.border}`, borderRadius: 7, padding: "4px 8px", color: C.textDim, fontSize: 11, cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>↻</button>
+            </div>
+          )}
+          {!audioBlob ? (
+            <div style={{ textAlign: "center" }}>
+              {recording && (
+                <div style={{ marginBottom: 12 }}>
+                  <div style={{ fontSize: 24, fontWeight: 900, color: C.red, fontVariantNumeric: "tabular-nums" }}>{fmtS(audioTimer)}</div>
+                  {audioMode === "impromptu" && <div style={{ marginTop: 4 }}><Bar pct={(audioTimer / 60) * 100} color={C.red} h={3} /></div>}
+                </div>
+              )}
+              <button onClick={recording ? stopRec : startRec} style={{ width: 56, height: 56, borderRadius: "50%", background: recording ? C.red : C.yellow, border: "none", cursor: "pointer", fontSize: 22, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{recording ? "⏹" : "🎤"}</button>
+              <div style={{ fontSize: 11, color: C.textDim, marginTop: 8 }}>{recording ? "Tap to stop" : "Tap to record"}</div>
+            </div>
+          ) : (
+            <div style={{ background: C.bgRaised, borderRadius: 10, padding: "10px 12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                <div style={{ width: 32, height: 32, borderRadius: "50%", background: C.green + "22", border: `1px solid ${C.green}44`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>✓</div>
+                <div><div style={{ fontSize: 12, fontWeight: 700, color: C.green }}>Recorded</div><div style={{ fontSize: 10, color: C.textDim }}>{fmtS(audioDuration)} · {audioMode === "impromptu" ? "Impromptu" : "Day recap"}</div></div>
+                <button onClick={resetAudio} style={{ marginLeft: "auto", background: "transparent", border: "none", color: C.textDim, fontSize: 14, cursor: "pointer" }}>↩</button>
+              </div>
+              <audio src={URL.createObjectURL(audioBlob)} controls style={{ width: "100%", height: 30 }} />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Full-screen journal writer — barebones, Notes-app style. Just text. ─────
+// Attachments (photo/video/song) live behind the ⋯ menu, not fixed sections;
+// when present they show as small removable chips above the text.
+function JournalFullEditor({ journalText, setJournalText, journalPhoto, setJournalPhoto, video, removeVideo, musicTag, setMusicTag }) {
+  const hasAttachments = journalPhoto || video || musicTag;
+  return (
+    <div>
+      {hasAttachments && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+          {journalPhoto && (
+            <div style={{ position: "relative" }}>
+              <img src={journalPhoto} alt="Journal" style={{ width: 60, height: 60, borderRadius: 10, objectFit: "cover", display: "block" }} />
+              <button onClick={() => setJournalPhoto(null)} style={{ position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: "50%", background: "rgba(0,0,0,0.75)", border: "none", color: "#fff", fontSize: 12, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1 }}>×</button>
+            </div>
+          )}
+          {video && (
+            <div style={{ position: "relative" }}>
+              <video src={video} style={{ width: 60, height: 60, borderRadius: 10, objectFit: "cover", display: "block", background: "#000" }} />
+              <button onClick={removeVideo} style={{ position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: "50%", background: "rgba(0,0,0,0.75)", border: "none", color: "#fff", fontSize: 12, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1 }}>×</button>
+            </div>
+          )}
+          {musicTag && (
+            <div style={{ display: "flex", alignItems: "center", gap: 6, background: C.bgRaised, borderRadius: 20, padding: "8px 12px", fontSize: 12, fontWeight: 700 }}>
+              🎵 {musicTag}
+              <button onClick={() => setMusicTag("")} style={{ background: "transparent", border: "none", color: C.textDim, fontSize: 14, cursor: "pointer", lineHeight: 1 }}>×</button>
+            </div>
+          )}
+        </div>
+      )}
+      <textarea value={journalText} onChange={e => setJournalText(e.target.value)} placeholder="What happened today? Don't filter it." rows={16} autoFocus
+        style={{ width: "100%", background: "transparent", border: "none", color: C.text, fontSize: 16, fontFamily: "inherit", lineHeight: 1.8, outline: "none", resize: "none" }} />
+    </div>
+  );
+}
+
+// ─── Training schedule — the whole page is embedded here so no extra file is needed ───
+const SCHEDULE_B64 = "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVuIj4KPGhlYWQ+CjxtZXRhIGNoYXJzZXQ9IlVURi04Ij4KPG1ldGEgbmFtZT0idmlld3BvcnQiIGNvbnRlbnQ9IndpZHRoPWRldmljZS13aWR0aCwgaW5pdGlhbC1zY2FsZT0xLjAiPgo8dGl0bGU+V2Vla2x5IFRyYWluaW5nIEEvQjwvdGl0bGU+CjxsaW5rIHJlbD0icHJlY29ubmVjdCIgaHJlZj0iaHR0cHM6Ly9mb250cy5nb29nbGVhcGlzLmNvbSI+CjxsaW5rIGhyZWY9Imh0dHBzOi8vZm9udHMuZ29vZ2xlYXBpcy5jb20vY3NzMj9mYW1pbHk9QXJjaGl2bzp3Z2h0QDQwMDs2MDA7ODAwOzkwMCZmYW1pbHk9SmV0QnJhaW5zK01vbm86d2dodEA1MDA7NzAwJmRpc3BsYXk9c3dhcCIgcmVsPSJzdHlsZXNoZWV0Ij4KPHN0eWxlPgovKiBWT0lDRTogSmVkJ3Mgd2VlayBwbGFubmVyLCBtYWRlIHRhcHBhYmxlLCBpbiBoaXMgYXBwJ3MgYmxhY2sgKyB5ZWxsb3cKICAgSURFQTogdGhlIHByaW50ZWQgdGltZS1ibG9jayBzaGVldCBvbiBoaXMgbG9jayBzY3JlZW46IGhvdXJzIGRvd24sIGRheXMgYWNyb3NzLCBjb2xvdXJlZCBibG9ja3MKICAgUElDVFVSRTogdGhlIGZ1bGwgd2VlayBncmlkLCBtb3JuaW5nIGhvdXJzLCBlYWNoIHNlc3Npb24gYSBjb2xvdXJlZCBibG9jayB5b3UgdGFwIGZvciBkZXRhaWxzCiAgIENPTE9VUiBhbmQgVFlQRTogYmxhY2sgZ3JvdW5kLCBkYXJrIGdyaWQgbGluZXMsIHllbGxvdyBhY2NlbnQsIGhpcyBtYXJrZXIgY29sb3VycyAocHVycGxlIGxpZnRpbmcsIGdyZWVuIGJib3ksIGJsdWUgcnVucywgb3JhbmdlIGJpa2UpOyBBcmNoaXZvICsgSmV0QnJhaW5zIE1vbm8KICAgTEFZT1VUOiBoZWFkZXIgd2l0aCBBL0IsIGZ1bGwtZGF5IGdyaWQgNUFN4oCTMTFQTSwgZ29hbHMgbGlzdCwgbGVnZW5kLCBmb2xkZWQgcmVmZXJlbmNlIHNlY3Rpb25zICovCjpyb290e2NvbG9yLXNjaGVtZTpkYXJrOy0tYmc6IzA4MDgwODstLXBhcGVyOiMxMTE7LS1pbms6I0YwRjBGMDstLWRpbTojOWE5YTlhOy0tbXV0ZTojNjY2Oy0tZ3JpZDojMmEyYTJhOy0tZ3JpZDI6IzE4MTgxODstLWxpbmU6IzJhMmEyYTstLXllbDojRjVDODAwOwotLXVwcGVyOiNjNDliZjU7LS1sb3dlcjojYTQ2Y2YwOy0tYXJtczojZTBjM2ZmOy0tYmJveTojYTNkOTc3Oy0tanVtcDojZmRlNjhhOy0tcnVuOiNhOWQ4ZjU7LS1iaWtlOiNmNmE1NmI7LS1jb3JlOiNmN2EzYTM7LS1zdHI6I2NmZTlmNzstLXJlc3Q6I2U1ZTVlNX0KOnJvb3RbZGF0YS10aGVtZT1saWdodF0sOnJvb3RbZGF0YS10aGVtZT1kYXJrXXtjb2xvci1zY2hlbWU6ZGFya30KKntib3gtc2l6aW5nOmJvcmRlci1ib3g7bWluLXdpZHRoOjB9CmJvZHl7bWFyZ2luOjA7YmFja2dyb3VuZDp2YXIoLS1iZyk7Y29sb3I6dmFyKC0taW5rKTtmb250OjE1cHgvMS40IEFyY2hpdm8sc3lzdGVtLXVpLHNhbnMtc2VyaWY7b3ZlcmZsb3cteDpjbGlwfQpidXR0b24saW5wdXR7Zm9udDppbmhlcml0O2NvbG9yOmluaGVyaXR9CmhlYWRlcntwb3NpdGlvbjpzdGlja3k7dG9wOjA7ei1pbmRleDo1O2JhY2tncm91bmQ6dmFyKC0tYmcpO3BhZGRpbmc6NnB4IG1heCgzdncsMTBweCkgNXB4O2JvcmRlci1ib3R0b206MXB4IHNvbGlkIHZhcigtLWxpbmUpfQoudG9we21heC13aWR0aDo5MDBweDttYXJnaW46MCBhdXRvO2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW47Z2FwOjhweH0KLmJyYW5ke2ZvbnQtd2VpZ2h0OjkwMDtmb250LXNpemU6MjBweDtsZXR0ZXItc3BhY2luZzotLjAyZW19Ci5icmFuZCBzbWFsbHtkaXNwbGF5OmJsb2NrO2ZvbnQ6NTAwIDEycHggIkpldEJyYWlucyBNb25vIixtb25vc3BhY2U7Y29sb3I6dmFyKC0tZGltKTtsZXR0ZXItc3BhY2luZzowfQoud2t7ZGlzcGxheTpmbGV4O2JvcmRlcjoxcHggc29saWQgdmFyKC0tbGluZSk7Ym9yZGVyLXJhZGl1czo5OTlweDtvdmVyZmxvdzpoaWRkZW59Ci53YnttaW4taGVpZ2h0OjM2cHg7bWluLXdpZHRoOjUycHg7Ym9yZGVyOjA7YmFja2dyb3VuZDp2YXIoLS1wYXBlcik7Zm9udC13ZWlnaHQ6OTAwO2ZvbnQtc2l6ZToxOHB4O2N1cnNvcjpwb2ludGVyfQoud2Iub257YmFja2dyb3VuZDp2YXIoLS15ZWwpO2NvbG9yOiMwMDB9CmJ1dHRvbjpmb2N1cy12aXNpYmxlLGlucHV0OmZvY3VzLXZpc2libGUsc3VtbWFyeTpmb2N1cy12aXNpYmxle291dGxpbmU6M3B4IHNvbGlkICMyNTYzZWI7b3V0bGluZS1vZmZzZXQ6MnB4fQptYWlue21heC13aWR0aDo5MDBweDttYXJnaW46MCBhdXRvO3BhZGRpbmc6NnB4IG1heCgzdncsMTBweCkgNDBweH0KLnNoZWV0LWdyaWR7YmFja2dyb3VuZDp2YXIoLS1wYXBlcik7Ym9yZGVyOjFweCBzb2xpZCB2YXIoLS1saW5lKTtib3JkZXItcmFkaXVzOjZweDtvdmVyZmxvdzpoaWRkZW59Ci5kYXlze2Rpc3BsYXk6Z3JpZDtncmlkLXRlbXBsYXRlLWNvbHVtbnM6MzhweCByZXBlYXQoNyxtaW5tYXgoMCwxZnIpKTtib3JkZXItYm90dG9tOjFweCBzb2xpZCB2YXIoLS1saW5lKX0KLmRheXMgZGl2e3RleHQtYWxpZ246Y2VudGVyO2ZvbnQtd2VpZ2h0OjgwMDtmb250LXNpemU6MTJweDtwYWRkaW5nOjRweCAwO2JvcmRlci1sZWZ0OjFweCBzb2xpZCB2YXIoLS1ncmlkKTt0ZXh0LXRyYW5zZm9ybTp1cHBlcmNhc2U7bGV0dGVyLXNwYWNpbmc6LjAyZW19Ci5kYXlzIGRpdjpmaXJzdC1jaGlsZHtib3JkZXItbGVmdDowfQouZGF5cyAudG9kYXl7YmFja2dyb3VuZDp2YXIoLS15ZWwpO2NvbG9yOiMwMDB9Ci5ib2R5e2Rpc3BsYXk6Z3JpZDtncmlkLXRlbXBsYXRlLWNvbHVtbnM6MzhweCByZXBlYXQoNyxtaW5tYXgoMCwxZnIpKTtwb3NpdGlvbjpyZWxhdGl2ZX0KLnRpbWVze3Bvc2l0aW9uOnJlbGF0aXZlfQoudGltZXMgc3Bhbntwb3NpdGlvbjphYnNvbHV0ZTtyaWdodDozcHg7dHJhbnNmb3JtOnRyYW5zbGF0ZVkoLTUwJSk7Zm9udDo3MDAgOXB4ICJKZXRCcmFpbnMgTW9ubyIsbW9ub3NwYWNlO2NvbG9yOnZhcigtLWRpbSk7d2hpdGUtc3BhY2U6bm93cmFwfQouY29se3Bvc2l0aW9uOnJlbGF0aXZlO2JvcmRlci1sZWZ0OjFweCBzb2xpZCB2YXIoLS1ncmlkKX0KLmNvbC50b2RheXtiYWNrZ3JvdW5kOnJnYmEoMjQ1LDIwMCwwLC4wNyl9Ci5obHtwb3NpdGlvbjphYnNvbHV0ZTtsZWZ0OjA7cmlnaHQ6MDtib3JkZXItdG9wOjFweCBzb2xpZCB2YXIoLS1ncmlkMil9Ci5obC5ocntib3JkZXItdG9wLWNvbG9yOnZhcigtLWdyaWQpfQouYmxre3Bvc2l0aW9uOmFic29sdXRlO2xlZnQ6MnB4O3JpZ2h0OjJweDtib3JkZXItcmFkaXVzOjRweDtib3JkZXI6MS41cHggc29saWQgcmdiYSgwLDAsMCwuNTUpO2JhY2tncm91bmQ6dmFyKC0tYyk7cGFkZGluZzoxcHggM3B4O292ZXJmbG93OmhpZGRlbjtjdXJzb3I6cG9pbnRlcjt0ZXh0LWFsaWduOmxlZnQ7ZGlzcGxheTpmbGV4O2ZsZXgtZGlyZWN0aW9uOmNvbHVtbjtmb250LXNpemU6MTFweDtsaW5lLWhlaWdodDoxLjE7Zm9udC13ZWlnaHQ6ODAwO2NvbG9yOiMxNDE0MTR9Ci5ibGsgZW17Zm9udDo1MDAgOS41cHggIkpldEJyYWlucyBNb25vIixtb25vc3BhY2U7Zm9udC1zdHlsZTpub3JtYWw7Y29sb3I6IzMzM30KLmJsazpob3ZlcntmaWx0ZXI6YnJpZ2h0bmVzcyguOTYpfQouYmxrLnRpbnl7anVzdGlmeS1jb250ZW50OmNlbnRlcjtmb250LXNpemU6OS41cHg7cGFkZGluZzowIDJweH0KLmJsay50aW55IGVte2Rpc3BsYXk6bm9uZX0KLmJsay5kb3R7Zm9udC1zaXplOjA7cGFkZGluZzowO2JvcmRlci13aWR0aDoxcHh9LmJsay5kb3QgZW17ZGlzcGxheTpub25lfQoubmlnaHR7ZGlzcGxheTpncmlkO2dyaWQtdGVtcGxhdGUtY29sdW1uczozOHB4IHJlcGVhdCg3LG1pbm1heCgwLDFmcikpO2JvcmRlci10b3A6MnB4IHNvbGlkIHZhcigtLWluayl9Ci5uaWdodD5zcGFue2ZvbnQ6NzAwIDEwcHggIkpldEJyYWlucyBNb25vIixtb25vc3BhY2U7Y29sb3I6dmFyKC0tZGltKTtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2p1c3RpZnktY29udGVudDpmbGV4LWVuZDtwYWRkaW5nLXJpZ2h0OjRweDt3aGl0ZS1zcGFjZTpub3dyYXB9Ci5uaWdodCAuY29se3BhZGRpbmc6M3B4IDJweH0KLm5pZ2h0IC5ibGt7cG9zaXRpb246c3RhdGljO2hlaWdodDoyNnB4O2p1c3RpZnktY29udGVudDpjZW50ZXJ9Ci5nb2Fsc3tkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOm1pbm1heCgwLDFmcikgbWlubWF4KDAsMWZyKTtnYXA6MTBweDttYXJnaW46OHB4IDJweCAwfS5nb2FscyB1bHtsaXN0LXN0eWxlOm5vbmU7bWFyZ2luOjA7cGFkZGluZzowO2ZvbnQtd2VpZ2h0OjgwMDtmb250LXNpemU6Y2xhbXAoMTRweCwzLjh2dywyMnB4KTtsaW5lLWhlaWdodDoxLjE1O2xldHRlci1zcGFjaW5nOi0uMDFlbX0uZ29hbHMgLnJ7dGV4dC1hbGlnbjpyaWdodH0KLmxlZ2VuZHtkaXNwbGF5OmZsZXg7ZmxleC13cmFwOndyYXA7Z2FwOjZweCAxMnB4O21hcmdpbjoxMHB4IDJweCAwO2ZvbnQtc2l6ZToxM3B4O2NvbG9yOnZhcigtLWRpbSl9Ci5sZWdlbmQgaXtkaXNwbGF5OmlubGluZS1ibG9jazt3aWR0aDoxMnB4O2hlaWdodDoxMnB4O2JvcmRlci1yYWRpdXM6M3B4O2JvcmRlcjoxcHggc29saWQgcmdiYSgyNTUsMjU1LDI1NSwuMjUpO21hcmdpbi1yaWdodDo1cHg7dmVydGljYWwtYWxpZ246LTJweH0KLmhpbnR7Zm9udC1zaXplOjEzcHg7Y29sb3I6dmFyKC0tbXV0ZSk7bWFyZ2luOjZweCAycHggMH0KLyogZGV0YWlsIHNoZWV0ICovCi5vdntwb3NpdGlvbjpmaXhlZDtpbnNldDowO2JhY2tncm91bmQ6cmdiYSgwLDAsMCwuNik7ei1pbmRleDoyMDtkaXNwbGF5Om5vbmV9Ci5vdi5vcGVue2Rpc3BsYXk6YmxvY2t9Ci5wYW5le3Bvc2l0aW9uOmZpeGVkO2xlZnQ6MDtyaWdodDowO2JvdHRvbTowO3otaW5kZXg6MjE7YmFja2dyb3VuZDp2YXIoLS1wYXBlcik7Ym9yZGVyLXRvcDoxcHggc29saWQgdmFyKC0tbGluZSk7Ym9yZGVyLXJhZGl1czoxOHB4IDE4cHggMCAwO21heC1oZWlnaHQ6Nzh2aDtvdmVyZmxvdzphdXRvO3BhZGRpbmc6MTRweCBtYXgoNHZ3LDE2cHgpIDI0cHg7dHJhbnNmb3JtOnRyYW5zbGF0ZVkoMTA1JSk7dmlzaWJpbGl0eTpoaWRkZW47dHJhbnNpdGlvbjp0cmFuc2Zvcm0gLjJzIGVhc2UsdmlzaWJpbGl0eSAwcyAuMnN9Ci5wYW5lLm9wZW57dHJhbnNmb3JtOm5vbmU7dmlzaWJpbGl0eTp2aXNpYmxlO3RyYW5zaXRpb246dHJhbnNmb3JtIC4ycyBlYXNlfQoucGFuZSAucGh7ZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmZsZXgtc3RhcnQ7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW47Z2FwOjEwcHg7bWF4LXdpZHRoOjcyMHB4O21hcmdpbjowIGF1dG99Ci5wYW5lIGgye21hcmdpbjowO2ZvbnQtc2l6ZToyMnB4O2ZvbnQtd2VpZ2h0OjkwMDtsaW5lLWhlaWdodDoxLjF9Ci5wYW5lIC53aGVue2ZvbnQ6NzAwIDEzcHggIkpldEJyYWlucyBNb25vIixtb25vc3BhY2U7Y29sb3I6dmFyKC0tZGltKTttYXJnaW4tdG9wOjRweH0KLnBhbmUgLnRhZ3tkaXNwbGF5OmlubGluZS1ibG9jazt3aWR0aDoxNHB4O2hlaWdodDoxNHB4O2JvcmRlci1yYWRpdXM6NHB4O2JvcmRlcjoxLjVweCBzb2xpZCByZ2JhKDAsMCwwLC41KTtiYWNrZ3JvdW5kOnZhcigtLWMpO21hcmdpbi1yaWdodDo2cHg7dmVydGljYWwtYWxpZ246LTFweH0KLnh7bWluLXdpZHRoOjQ0cHg7bWluLWhlaWdodDo0NHB4O2JvcmRlcjoxcHggc29saWQgdmFyKC0tbGluZSk7Y29sb3I6dmFyKC0taW5rKTtib3JkZXItcmFkaXVzOjk5OXB4O2JhY2tncm91bmQ6dmFyKC0tcGFwZXIpO2ZvbnQtd2VpZ2h0OjkwMDtmb250LXNpemU6MThweDtjdXJzb3I6cG9pbnRlcn0KLnBie21heC13aWR0aDo3MjBweDttYXJnaW46MTBweCBhdXRvIDB9Ci5leHtsaXN0LXN0eWxlOm5vbmU7bWFyZ2luOjZweCAwIDA7cGFkZGluZzowfQouZXggbGl7ZGlzcGxheTpmbGV4O2ZsZXgtd3JhcDp3cmFwO2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2dhcDoycHggMTBweDtwYWRkaW5nOjdweCAwO2JvcmRlci10b3A6MXB4IHNvbGlkIHZhcigtLWdyaWQyKTtmb250LXNpemU6MTVweH0KLmV4IGxpIGJ7Zm9udC13ZWlnaHQ6NzAwO2ZsZXg6MX0KLmV4IGxpLm1haW4gYjo6YWZ0ZXJ7Y29udGVudDoiIOKYhSJ9Ci5leCBsaSBzcGFue2ZvbnQ6NTAwIDEzLjVweCAiSmV0QnJhaW5zIE1vbm8iLG1vbm9zcGFjZTtjb2xvcjp2YXIoLS1kaW0pO3doaXRlLXNwYWNlOm5vd3JhcH0KLmV4IGxpIHNtYWxse2ZsZXgtYmFzaXM6MTAwJTtmb250LXNpemU6MTMuNXB4O2NvbG9yOnZhcigtLWRpbSk7bGluZS1oZWlnaHQ6MS40NX0KLnN0ZXBze2Rpc3BsYXk6ZmxleDtmbGV4LXdyYXA6d3JhcDtnYXA6NXB4O21hcmdpbi10b3A6NHB4fQouc3R7Zm9udC1zaXplOjEzLjVweDtwYWRkaW5nOjRweCA5cHg7Ym9yZGVyLXJhZGl1czo2cHg7Ym9yZGVyOjFweCBzb2xpZCB2YXIoLS1saW5lKTtiYWNrZ3JvdW5kOiMxYTFhMWE7d2hpdGUtc3BhY2U6bm93cmFwfQouc3QgZW17Zm9udDo1MDAgMTJweCAiSmV0QnJhaW5zIE1vbm8iLG1vbm9zcGFjZTtmb250LXN0eWxlOm5vcm1hbDtjb2xvcjp2YXIoLS1kaW0pfQouc3QuSHtiYWNrZ3JvdW5kOnZhcigtLWJib3kpO2JvcmRlci1jb2xvcjp2YXIoLS1iYm95KTtjb2xvcjojMTExO2ZvbnQtd2VpZ2h0OjgwMH0uc3QuSCBlbXtjb2xvcjojMzMzfQouc3QuTXtiYWNrZ3JvdW5kOnJnYmEoMTYzLDIxNywxMTksLjE4KTtib3JkZXItY29sb3I6cmdiYSgxNjMsMjE3LDExOSwuNCl9Ci5zdWJ7Zm9udDo3MDAgMTJweCAiSmV0QnJhaW5zIE1vbm8iLG1vbm9zcGFjZTtjb2xvcjp2YXIoLS1tdXRlKTttYXJnaW46MTRweCAwIDA7dGV4dC10cmFuc2Zvcm06dXBwZXJjYXNlfQoudHh0e21hcmdpbjo2cHggMCAwO2NvbG9yOnZhcigtLWRpbSk7Zm9udC1zaXplOjE0LjVweH0KLyogcmVmZXJlbmNlIHNlY3Rpb25zICovCi5tb3Jle21hcmdpbi10b3A6MThweDtib3JkZXItdG9wOjFweCBzb2xpZCB2YXIoLS1saW5lKX0KLm1vcmU+ZGV0YWlsc3tib3JkZXItYm90dG9tOjFweCBzb2xpZCB2YXIoLS1ncmlkKX0Kc3VtbWFyeXtjdXJzb3I6cG9pbnRlcjttaW4taGVpZ2h0OjQ4cHg7ZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmNlbnRlcjtmb250LXdlaWdodDo5MDA7Zm9udC1zaXplOjE3cHh9Ci5wYWR7cGFkZGluZzowIDAgMTZweH0KLmNhcmR7YmFja2dyb3VuZDp2YXIoLS1wYXBlcik7Ym9yZGVyOjFweCBzb2xpZCB2YXIoLS1saW5lKTtib3JkZXItbGVmdDo2cHggc29saWQgdmFyKC0tYyk7Ym9yZGVyLXJhZGl1czo4cHg7cGFkZGluZzo4cHggMTJweDttYXJnaW4tYm90dG9tOjhweH0KLmNhcmQgaDR7bWFyZ2luOjA7Zm9udC1zaXplOjE1cHh9Ci5ydWxle3BhZGRpbmc6NnB4IDA7Zm9udC1zaXplOjE0LjVweDtjb2xvcjp2YXIoLS1kaW0pfS5ydWxlIGJ7Y29sb3I6dmFyKC0taW5rKX0KLmdse21hcmdpbjo2cHggMCAwO3BhZGRpbmctbGVmdDoxOHB4O2NvbG9yOnZhcigtLWRpbSk7Zm9udC1zaXplOjE0cHh9Ci50b3RhbHtmb250OjcwMCAzOHB4LzEgIkpldEJyYWlucyBNb25vIixtb25vc3BhY2V9LnRvdGFsIHNtYWxse2ZvbnQtc2l6ZToxNXB4O2NvbG9yOnZhcigtLWRpbSl9Ci5iYXJ7aGVpZ2h0OjEycHg7Ym9yZGVyLXJhZGl1czo2cHg7YmFja2dyb3VuZDojMWMxYzFjO2JvcmRlcjoxcHggc29saWQgdmFyKC0tbGluZSk7b3ZlcmZsb3c6aGlkZGVuO21hcmdpbjoxMHB4IDAgNHB4O2Rpc3BsYXk6ZmxleH0uYmFyIGl7ZGlzcGxheTpibG9jaztoZWlnaHQ6MTAwJX0KLmxpZnRze2Rpc3BsYXk6Z3JpZDtncmlkLXRlbXBsYXRlLWNvbHVtbnM6cmVwZWF0KDMsbWlubWF4KDAsMWZyKSk7Z2FwOjhweDttYXJnaW4tdG9wOjEwcHh9CmxhYmVse2Rpc3BsYXk6YmxvY2s7Zm9udC1zaXplOjEzcHg7Y29sb3I6dmFyKC0tZGltKTttYXJnaW4tYm90dG9tOjRweH0KaW5wdXR7d2lkdGg6MTAwJTttaW4taGVpZ2h0OjQ0cHg7Zm9udC1zaXplOjE2cHg7YmFja2dyb3VuZDojMTgxODE4O2JvcmRlcjoxcHggc29saWQgdmFyKC0tbGluZSk7Y29sb3Itc2NoZW1lOmRhcms7Ym9yZGVyLXJhZGl1czo4cHg7cGFkZGluZzo4cHggMTBweH0KLnNldHtkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOm1pbm1heCgwLDFmcikgYXV0bztnYXA6OHB4O2FsaWduLWl0ZW1zOmVuZH0KLmJ0bnttaW4taGVpZ2h0OjQ0cHg7cGFkZGluZzowIDE0cHg7Ym9yZGVyLXJhZGl1czo4cHg7Ym9yZGVyOjFweCBzb2xpZCB2YXIoLS15ZWwpO2JhY2tncm91bmQ6dHJhbnNwYXJlbnQ7Y29sb3I6dmFyKC0teWVsKTtmb250LXdlaWdodDo4MDA7Y3Vyc29yOnBvaW50ZXJ9Ci5ub3Rle2ZvbnQtc2l6ZToxM3B4O2NvbG9yOnZhcigtLW11dGUpO21hcmdpbjo4cHggMCAwfQpAbWVkaWEobWluLXdpZHRoOjcwMHB4KXsuYmxre2ZvbnQtc2l6ZToxMi41cHg7cGFkZGluZzozcHggNnB4fS5ibGsgZW17Zm9udC1zaXplOjExcHh9LmRheXMgZGl2e2ZvbnQtc2l6ZToxNHB4fX0KQG1lZGlhKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246cmVkdWNlKXsucGFuZXt0cmFuc2l0aW9uOm5vbmV9fQo8L3N0eWxlPgo8L2hlYWQ+Cjxib2R5Pgo8aGVhZGVyPgogIDxkaXYgY2xhc3M9InRvcCI+PGRpdiBjbGFzcz0iYnJhbmQiPldFRUtMWSBUUkFJTklORzxzbWFsbCBpZD0ic3ViIj5XZWVrIEEgwrcgdGFwIGFueSBibG9jazwvc21hbGw+PC9kaXY+PGRpdiBjbGFzcz0id2siIGlkPSJ3ayIgcm9sZT0iZ3JvdXAiIGFyaWEtbGFiZWw9IldlZWsiPjwvZGl2PjwvZGl2Pgo8L2hlYWRlcj4KPG1haW4+CiAgPGRpdiBjbGFzcz0ic2hlZXQtZ3JpZCI+CiAgICA8ZGl2IGNsYXNzPSJkYXlzIiBpZD0iZGF5cyI+PC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJib2R5IiBpZD0iZ3JpZCI+PC9kaXY+CiAgPC9kaXY+CiAgPGRpdiBjbGFzcz0iZ29hbHMiIGlkPSJnb2FscyI+CiAgICA8dWw+PGxpPk9ubGluZSBCdXNpbmVzczwvbGk+PGxpPlNvY2lhbCBNZWRpYSBJbmZsdWVuY2VyPC9saT48bGk+Q3liZXIgUm9hZG1hcDwvbGk+PGxpPkludGVybnNoaXBzPC9saT48bGk+U2Nob2xhcnNoaXBzPC9saT48L3VsPgogICAgPHVsIGNsYXNzPSJyIj48bGk+TWFyYXRob248L2xpPjxsaT4xMDAwbGJzIENsdWI8L2xpPjxsaT5XaW5kbWlsbCArIDIwMDBzPC9saT48bGk+U21va2VyIEZpZ2h0PC9saT48bGk+U3BsaXQ8L2xpPjxsaT5TcGFuaXNoPC9saT48L3VsPgogIDwvZGl2PgogIDxkaXYgY2xhc3M9ImxlZ2VuZCIgaWQ9ImxlZ2VuZCI+PC9kaXY+CiAgPHAgY2xhc3M9ImhpbnQiPlRhcCBhIGJsb2NrIGZvciBleGVyY2lzZXMsIHNldHMgYW5kIHRoZSBkYXkncyBoaXAgcHJvZ3JhbS48L3A+CgogIDxkaXYgY2xhc3M9Im1vcmUiPgogICAgPGRldGFpbHM+PHN1bW1hcnk+SGlwIHByb2dyYW08L3N1bW1hcnk+PGRpdiBjbGFzcz0icGFkIiBpZD0iaGlwUmVmIj48L2Rpdj48L2RldGFpbHM+CiAgICA8ZGV0YWlscz48c3VtbWFyeT5TdHJldGNoIHJvdXRpbmU8L3N1bW1hcnk+PGRpdiBjbGFzcz0icGFkIiBpZD0ic3RyUmVmIj48L2Rpdj48L2RldGFpbHM+CiAgICA8ZGV0YWlscz48c3VtbWFyeT5SdWxlczwvc3VtbWFyeT48ZGl2IGNsYXNzPSJwYWQiPgogICAgICA8ZGl2IGNsYXNzPSJydWxlIj48Yj5Sb3RhdGlvbjo8L2I+IFdlZWsgQSDihpIgQiwgcmVwZWF0LiBPbmx5IEZyaWRheSBjaGFuZ2VzOiBBID0gdXBwZXIgc2l6ZSwgQiA9IGhleCBoZWF2eS48L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0icnVsZSI+PGI+TWFpbiBsaWZ0cyAoM8OXNSk6PC9iPiBhbGwgMTUgcmVwcyBjbGVhbiDihpIgKzUgbGIgYmVuY2gsICsxMCBsYiBzcXVhdCBhbmQgaGV4LiBNaXNzIHR3aWNlIGluIGEgcm93IOKGkiBkcm9wIDEwJSBhbmQgYnVpbGQgYmFjay48L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0icnVsZSI+PGI+QWNjZXNzb3JpZXM6PC9iPiBoaXQgdGhlIHRvcCBvZiB0aGUgcmVwIHJhbmdlIG9uIGV2ZXJ5IHNldCDihpIgYWRkIHdlaWdodC4gTm90aGluZyBnb2VzIHBhc3QgNCBzZXRzLjwvZGl2PgogICAgICA8ZGl2IGNsYXNzPSJydWxlIj48Yj5Bcm1zOjwvYj4gTmlwcGFyZCBibG9ja3MgPSBKZWZmIE5pcHBhcmQgYXJtIHByb2dyYW0uIEZvbGxvdyBpdHMgb3duIHByb2dyZXNzaW9uLjwvZGl2PgogICAgICA8ZGl2IGNsYXNzPSJydWxlIj48Yj5SdW5uaW5nOjwvYj4gb25lIHJ1biBhIHdlZWs6IFN1bmRheSA1IG1pIGVhc3ksIGNvbnZlcnNhdGlvbmFsIHBhY2UuPC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9InJ1bGUiPjxiPkJib3k6PC9iPiA0w5cgYSB3ZWVrLCBzYW1lIG9yZGVyIGV2ZXJ5IHRpbWU6IHdhcm11cCDihpIgcG93ZXIgcHJvZ3Jlc3Npb25zIOKGkiBmcmVlemUgc3RhY2tzICYgaG9sZHMg4oaSIGN5cGhlciDihpIgaGlwIHByb2dyYW0gbGFzdC48L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0icnVsZSI+PGI+U3RyZXRjaCBibG9ja3M6PC9iPiB5b3VyIG93biByb3V0aW5lcy4gTW9ybmluZyBhbmQgbmlnaHQgPSBsaWdodCBtb2JpbGl0eSwgYWZ0ZXIgdHJhaW5pbmcgPSBmdWxsIHJvdXRpbmUuIExlZyBkYXlzIGFkZCBhY3RpdmUgZmxleGliaWxpdHkuPC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9InJ1bGUiPjxiPkp1bXBzOjwvYj4gbWF4IGVmZm9ydCwgZnVsbCByZXN0LiBTdG9wIHdoZW4gaGVpZ2h0IGRyb3BzLjwvZGl2PgogICAgPC9kaXY+PC9kZXRhaWxzPgogICAgPGRldGFpbHM+PHN1bW1hcnk+MTAwMGxiIGNsdWI8L3N1bW1hcnk+PGRpdiBjbGFzcz0icGFkIj4KICAgICAgPGRpdiBjbGFzcz0idG90YWwiIGlkPSJ0b3QiPjAgPHNtYWxsPi8gMTAwMCBsYjwvc21hbGw+PC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9ImJhciIgaWQ9ImJhciI+PC9kaXY+CiAgICAgIDxwIGNsYXNzPSJub3RlIiBpZD0ibGVmdCI+PC9wPgogICAgICA8ZGl2IGNsYXNzPSJsaWZ0cyI+CiAgICAgICAgPGRpdj48bGFiZWwgZm9yPSJtYiI+QmVuY2g8L2xhYmVsPjxpbnB1dCBpZD0ibWIiIHR5cGU9Im51bWJlciIgaW5wdXRtb2RlPSJudW1lcmljIiBwbGFjZWhvbGRlcj0ibGIiPjwvZGl2PgogICAgICAgIDxkaXY+PGxhYmVsIGZvcj0ibXMiPlNxdWF0PC9sYWJlbD48aW5wdXQgaWQ9Im1zIiB0eXBlPSJudW1iZXIiIGlucHV0bW9kZT0ibnVtZXJpYyIgcGxhY2Vob2xkZXI9ImxiIj48L2Rpdj4KICAgICAgICA8ZGl2PjxsYWJlbCBmb3I9Im1oIj5IZXggYmFyPC9sYWJlbD48aW5wdXQgaWQ9Im1oIiB0eXBlPSJudW1iZXIiIGlucHV0bW9kZT0ibnVtZXJpYyIgcGxhY2Vob2xkZXI9ImxiIj48L2Rpdj4KICAgICAgPC9kaXY+CiAgICAgIDxwIGNsYXNzPSJub3RlIj5CZXN0IHNpbmdsZSBvciBlc3RpbWF0ZWQgbWF4LiBTYXZlZCBvbiB0aGlzIGRldmljZS48L3A+CiAgICA8L2Rpdj48L2RldGFpbHM+CiAgICA8ZGV0YWlscz48c3VtbWFyeT5DeWNsZSBzdGFydDwvc3VtbWFyeT48ZGl2IGNsYXNzPSJwYWQiPgogICAgICA8ZGl2IGNsYXNzPSJzZXQiPjxkaXY+PGxhYmVsIGZvcj0ic2QiPk1vbmRheSBvZiBhIFdlZWsgQTwvbGFiZWw+PGlucHV0IGlkPSJzZCIgdHlwZT0iZGF0ZSI+PC9kaXY+PGJ1dHRvbiBjbGFzcz0iYnRuIiBpZD0ibm93Ij5UaGlzIHdlZWs8L2J1dHRvbj48L2Rpdj4KICAgICAgPHAgY2xhc3M9Im5vdGUiPlRoZSBwYWdlIG9wZW5zIG9uIHRoZSByaWdodCB3ZWVrIGxldHRlciBjb3VudGluZyBmcm9tIHRoaXMgZGF0ZS48L3A+CiAgICA8L2Rpdj48L2RldGFpbHM+CiAgPC9kaXY+CjwvbWFpbj4KCjxkaXYgY2xhc3M9Im92IiBpZD0ib3YiPjwvZGl2Pgo8ZGl2IGNsYXNzPSJwYW5lIiBpZD0icGFuZSIgcm9sZT0iZGlhbG9nIiBhcmlhLW1vZGFsPSJ0cnVlIiBhcmlhLWxhYmVsbGVkYnk9InB0Ij4KICA8ZGl2IGNsYXNzPSJwaCI+PGRpdj48aDIgaWQ9InB0Ij48L2gyPjxkaXYgY2xhc3M9IndoZW4iIGlkPSJwdyI+PC9kaXY+PC9kaXY+PGJ1dHRvbiBjbGFzcz0ieCIgaWQ9InB4IiBhcmlhLWxhYmVsPSJDbG9zZSI+4pyVPC9idXR0b24+PC9kaXY+CiAgPGRpdiBjbGFzcz0icGIiIGlkPSJwYm9keSI+PC9kaXY+CjwvZGl2PgoKPHNjcmlwdD4Kewpjb25zdCBEQVlTPVsiTW9uIiwiVHVlIiwiV2VkIiwiVGh1IiwiRnJpIiwiU2F0IiwiU3VuIl07CmNvbnN0IEZVTEw9WyJNb25kYXkiLCJUdWVzZGF5IiwiV2VkbmVzZGF5IiwiVGh1cnNkYXkiLCJGcmlkYXkiLCJTYXR1cmRheSIsIlN1bmRheSJdOwpjb25zdCBLPXt1cHBlcjpbIlVwcGVyIGxpZnQiLCJ2YXIoLS11cHBlcikiXSxsb3dlcjpbIkxvd2VyIGxpZnQiLCJ2YXIoLS1sb3dlcikiXSxhcm1zOlsiTmlwcGFyZCBhcm1zIiwidmFyKC0tYXJtcykiXSxiYm95OlsiQmJveSIsInZhcigtLWJib3kpIl0sanVtcDpbIlBseW9zIiwidmFyKC0tanVtcCkiXSxydW46WyJSdW4iLCJ2YXIoLS1ydW4pIl0sYmlrZTpbIkFzc2F1bHQgYmlrZSIsInZhcigtLWJpa2UpIl0sY29yZTpbIkNvcmUiLCJ2YXIoLS1jb3JlKSJdLHN0cjpbIlN0cmV0Y2giLCJ2YXIoLS1zdHIpIl19OwoKLyogaGlwIHByb2dyYW0gKi8KY29uc3QgQ09QPVsiQ29wZW5oYWdlbiBwbGFuayDCtyBib2R5d2VpZ2h0IiwiM8OXMjDigJMzMHMvc2lkZSIsIlNpZGUgcGxhbmsgd2l0aCB5b3VyIHRvcCBsZWcncyBpbm5lciBrbmVlIG9uIGEgYmVuY2ggYW5kIHlvdXIgYm90dG9tIGxlZyBoYW5naW5nIGZyZWUuIFNxdWVlemUgdGhlIHRvcCBsZWcgZG93biBpbnRvIHRoZSBiZW5jaC4gVG9vIGVhc3kg4oaSIHB1dCB5b3VyIGZvb3Qgb24gdGhlIGJlbmNoIGluc3RlYWQgb2YgeW91ciBrbmVlLiJdOwpjb25zdCBDT1NTPVsiQ29zc2FjayBzcXVhdCDCtyB3ZWlnaHRlZCIsIjPDlzYvc2lkZSIsIlN0YW5kIHZlcnkgd2lkZSwgaG9sZCBhIGR1bWJiZWxsIG9yIGtldHRsZWJlbGwgYXQgeW91ciBjaGVzdC4gU2l0IGRvd24gb250byBvbmUgbGVnIGFzIGRlZXAgYXMgeW91IGNhbiB3aGlsZSB0aGUgb3RoZXIgbGVnIHN0YXlzIHN0cmFpZ2h0LCB0b2VzIHBvaW50aW5nIHVwLiBTdGFuZCB1cCwgc3dpdGNoIHNpZGVzLiJdOwpjb25zdCBISVA9ewogd2VkOntuYW1lOiJXZWRuZXNkYXkgwrcgaGFyZCDCtyAzMCBtaW4iLHN1YjoiR3JvaW4gKyBoaXAgZmxleG9ycyIsZXg6W0NPUCxDT1NTLAogIFsiQVRHIHNwbGl0IHNxdWF0IMK3IGR1bWJiZWxscyIsIjPDlzgvc2lkZSIsIkxvbmcgbHVuZ2Ugc3RhbmNlLiBEcm9wIHlvdXIgYmFjayBrbmVlIHRvd2FyZCB0aGUgZmxvb3Igd2hpbGUgeW91ciBmcm9udCBrbmVlIHRyYXZlbHMgZmFyIHBhc3QgeW91ciB0b2VzLiBCYWNrIGxlZyBzdGF5cyBmYWlybHkgc3RyYWlnaHQgc28geW91IGZlZWwgaXQgaW4gdGhlIGZyb250IG9mIHRoYXQgaGlwLiBTdGFydCB3aXRoIGJvZHl3ZWlnaHQsIHRoZW4gYWRkIGR1bWJiZWxscy4iXSwKICBbIkhpcCBmbGV4b3IgbWFyY2ggwrcgYW5rbGUgd2VpZ2h0cyIsIjPDlzEwL3NpZGUiLCJTdGFuZCB0YWxsIHdpdGggb25lIGhhbmQgb24gYSB3YWxsLiBEcml2ZSBvbmUga25lZSB1cCBhYm92ZSBoaXAgaGVpZ2h0LCBob2xkIDIgc2VjIGF0IHRoZSB0b3AsIGxvd2VyIHNsb3dseS4gRG9uJ3QgbGVhbiBiYWNrLiJdLAogIFsiU3RyYWRkbGUgbGVnIGxpZnRzIMK3IGFua2xlIHdlaWdodHMgb3B0aW9uYWwiLCIzw5cxMOKAkzEyIiwiU2l0IGluIGEgd2lkZSBzdHJhZGRsZSwgaGFuZHMgb24gdGhlIGZsb29yIGluIGZyb250IG9mIHlvdXIgaGlwcy4gTGlmdCBib3RoIGxlZ3Mgb2ZmIHRoZSBmbG9vciBhIGZldyBpbmNoZXMgd2l0aG91dCBiZW5kaW5nIHRoZSBrbmVlcywgbG93ZXIgc2xvd2x5LiJdLAogIFsiU2lkZS1seWluZyBhZGR1Y3RvciByYWlzZSDCtyBhbmtsZSB3ZWlnaHRzIiwiM8OXMTIvc2lkZSIsIkxpZSBvbiB5b3VyIHNpZGUsIHRvcCBsZWcgYmVudCB3aXRoIHRoZSBmb290IHBsYW50ZWQgaW4gZnJvbnQgb2YgeW91LiBMaWZ0IHRoZSBib3R0b20gKHN0cmFpZ2h0KSBsZWcgdXAgdG93YXJkIHRoZSBjZWlsaW5nLCBob2xkIDEgc2VjLCBsb3dlciBzbG93bHkuIERpcmVjdCBncm9pbiBzdHJlbmd0aC4iXSwKICBbIkhvcnNlIHN0YW5jZSBob2xkIMK3IHBsYXRlIiwiM8OXMzBzIiwiVmVyeSB3aWRlIHN0YW5jZSwgdG9lcyBvdXQsIHNpdCBkb3duIHVudGlsIHRoaWdocyBhcmUgbmVhciBwYXJhbGxlbC4gSG9sZCBhIHBsYXRlIGF0IHlvdXIgY2hlc3QsIGtuZWVzIHB1c2hlZCBvdXQsIGNoZXN0IHVwLiJdXX0sCiBzYXQ6e25hbWU6IlNhdHVyZGF5IMK3IGhhcmQgwrcgMjUgbWluIixzdWI6IkhhbXN0cmluZ3MgKyBzcGxpdHMiLGV4OlsKICBbIkdvb2QgbW9ybmluZ3MgwrcgYmFyYmVsbCIsIjPDlzgiLCJCYXIgb24geW91ciBiYWNrIGxpa2UgYSBzcXVhdCwga25lZXMgc2xpZ2h0bHkgYmVudC4gUHVzaCB5b3VyIGhpcHMgYmFjayBhbmQgbG93ZXIgeW91ciBjaGVzdCB1bnRpbCBpdCdzIGFsbW9zdCBwYXJhbGxlbCB0byB0aGUgZmxvb3IsIGJhY2sgZmxhdCwgdGhlbiBzdGFuZCB1cC4gU3RhcnQgbGlnaHQ6IGFib3V0IGEgdGhpcmQgb2YgeW91ciBzcXVhdC4iXSwKICBbQ09QWzBdLENPUFsxXSxDT1BbMl1dLAogIFsiUGlrZSBjb21wcmVzc2lvbiBsaWZ0cyDCtyBhbmtsZSB3ZWlnaHRzIG9wdGlvbmFsIiwiM8OXMTAiLCJTaXQgd2l0aCBsZWdzIHN0cmFpZ2h0IGFuZCB0b2dldGhlciwgaGFuZHMgZmxhdCBvbiB0aGUgZmxvb3IgYmVzaWRlIHlvdXIga25lZXMuIExpZnQgYm90aCBsZWdzIG9mZiB0aGUgZmxvb3IsIGhvbGQgMSBzZWMsIGxvd2VyIHNsb3dseS4gQnVpbGRzIHRoZSBoaXAgZmxleG9yIHN0cmVuZ3RoIHdpbmRtaWxscyBuZWVkLiJdLAogIFsiU2luZ2xlLWxlZyBSREwgwrcgZHVtYmJlbGwiLCIzw5c4L3NpZGUiLCJTdGFuZCBvbiBvbmUgbGVnIGhvbGRpbmcgYSBkdW1iYmVsbCBpbiB0aGUgb3Bwb3NpdGUgaGFuZC4gSGluZ2UgZm9yd2FyZCB3aXRoIGEgZmxhdCBiYWNrIHVudGlsIHlvdSBmZWVsIHRoZSBoYW1zdHJpbmcsIG90aGVyIGxlZyByZWFjaGluZyBiYWNrLCB0aGVuIHN0YW5kIHVwLiBIaXBzIHN0YXkgc3F1YXJlLiJdLAogIFsiSGlwIGFpcnBsYW5lcyDCtyBib2R5d2VpZ2h0IiwiM8OXNS9zaWRlIiwiQmFsYW5jZSBvbiBvbmUgbGVnIGluIGEgaGluZ2UuIFJvdGF0ZSB5b3VyIGhpcHMgb3BlbiB0b3dhcmQgdGhlIGNlaWxpbmcsIHRoZW4gY2xvc2VkIHRvd2FyZCB0aGUgZmxvb3IsIHNsb3cgYW5kIGNvbnRyb2xsZWQuIEhvbGQgYSB3YWxsIGlmIG5lZWRlZC4iXSwKICBbIkZyb250IHNwbGl0IGhvbGQgwrcgYm9keXdlaWdodCIsIjLDlzQ1cy9zaWRlIiwiSGFuZHMgb24gYmxvY2tzLCBzbGlkZSBpbnRvIGEgZnJvbnQgc3BsaXQgb25seSBhcyBmYXIgYXMgaXMgY29tZm9ydGFibGUuIEtlZXAgeW91ciBoaXBzIHNxdWFyZS4iXSwKICBbIjkwLzkwIHN3aXRjaGVzIMK3IGJvZHl3ZWlnaHQiLCIyw5c4L3NpZGUiLCJTaXQgd2l0aCBib3RoIGtuZWVzIGJlbnQgYXQgOTDCsCwgb25lIGluIGZyb250IGFuZCBvbmUgdG8gdGhlIHNpZGUuIFJvdGF0ZSBib3RoIGtuZWVzIHRvIHRoZSBvdGhlciBzaWRlIHdpdGhvdXQgdXNpbmcgeW91ciBoYW5kcy4iXV19LAogZWFzeTp7bmFtZToiTW9uZGF5ICsgRnJpZGF5IMK3IGVhc3kgwrcgMTUgbWluIixzdWI6IkxpZ2h0IGhpcCBzdHJlbmd0aCIsZXg6WwogIFsiQ29wZW5oYWdlbiBwbGFuayDCtyBib2R5d2VpZ2h0IiwiMsOXMjBzL3NpZGUiLCJLbmVlLW9uLWJlbmNoIHZlcnNpb24gb25seS4iXSwKICBbIkxhdGVyYWwgYmFuZCB3YWxrIMK3IG1pbmkgYmFuZCIsIjPDlzE1IGVhY2ggd2F5IiwiTWluaSBiYW5kIGFyb3VuZCB5b3VyIGtuZWVzLCBoYWxmLXNxdWF0LCBzdGVwIHNpZGV3YXlzIGtlZXBpbmcgdGVuc2lvbi4gSGl0cyB0aGUgb3V0ZXIgaGlwLiJdLAogIFsiS0IgYXJvdW5kIHRoZSB3b3JsZCDCtyBrZXR0bGViZWxsIiwiM8OXOCBlYWNoIHdheSIsIlN0YW5kIHRhbGwsIHBhc3MgYSBrZXR0bGViZWxsIGFyb3VuZCB5b3VyIHdhaXN0IGhhbmQgdG8gaGFuZCB3aXRob3V0IHlvdXIgaGlwcyBzd2F5aW5nLiJdLAogIFsiU2lkZSBwbGFuayBsZWcgbGlmdCDCtyBib2R5d2VpZ2h0IiwiMsOXMTAvc2lkZSIsIlNpZGUgcGxhbmsgb24geW91ciBmb3JlYXJtLCBsaWZ0IHRoZSB0b3AgbGVnIHVwIGFuZCBkb3duIHdpdGggY29udHJvbC4iXV19Cn07CgovKiBzdHJldGNoIHJvdXRpbmVzICovCmNvbnN0IFNUUj17CiBtb3JuaW5nOlsiTW9ybmluZyDCtyBsaWdodCBtb2JpbGl0eSIsW1siOTAvOTAgaGlwIHN3aXRjaGVzIiwiMTAgcmVwcyJdLFsiU2hvdWxkZXIgbW9iaWxpdHkiLCIzMCBzZWMiXSxbIlNlYXRlZCBmb3J3YXJkIGZvbGQiLCIzMCBzZWMiXSxbIlBhbmNha2Ugc3RyZXRjaCIsIjUgw5cgMSBtaW4iXSxbIkZyb2cgc3RyZXRjaCIsIjUgw5cgMSBtaW4iXV1dLAogZnVsbDpbIkFmdGVyIHRyYWluaW5nIMK3IGZ1bGwgcm91dGluZSIsW1siOTAvOTAgaGlwIHN3aXRjaGVzIiwiMiDDlyAxMCJdLFsiU2VhdGVkIGtuZWUgcmFpc2VzIiwiMiDDlyAxMC9sZWciXSxbIlNjYXB1bGFyIHB1c2gtdXBzIiwiMiDDlyAxMCJdLFsiU2VhdGVkIHBhbmNha2UiLCI1IMOXIDEgbWluIl0sWyJGcm9nIHN0cmV0Y2giLCI1IMOXIDEgbWluIl0sWyJIYWxmIHNwbGl0IiwiMSDDlyAxIG1pbi9zaWRlIl0sWyI5MC85MCBmb3J3YXJkIGxlYW4iLCIyIMOXIDMwIHNlYy9zaWRlIl0sWyJQaWdlb24gc3RyZXRjaCIsIjEgw5cgNDUgc2VjL3NpZGUiXSxbIkNvdWNoIHN0cmV0Y2giLCIxIMOXIDQ1IHNlYy9zaWRlIl0sWyJDb2JyYSBzdHJldGNoIiwiMiDDlyAzMCBzZWMiXSxbIldhbGwgc2hvdWxkZXIgZmxleGlvbiIsIjIgw5cgMzAgc2VjIl0sWyJCcmlkZ2UgcHJvZ3Jlc3Npb24iLCIzIMOXIDE14oCTMjAgc2VjIl1dXSwKIG5pZ2h0OlsiTmlnaHQgwrcgbGlnaHQgbW9iaWxpdHkiLFtbIjkwLzkwIGhpcCBzd2l0Y2hlcyIsIjEwIHJlcHMiXSxbIlNlYXRlZCBwYW5jYWtlIiwiNSDDlyAxIG1pbiJdLFsiRnJvZyBzdHJldGNoIiwiNSDDlyAxIG1pbiJdLFsiSGFsZiBzcGxpdCIsIjMwIHNlYy9zaWRlIl0sWyJDb3VjaCBzdHJldGNoIiwiMzAgc2VjL3NpZGUiXV1dLAogbGVnOlsiTGVnIGRheSDCtyBhY3RpdmUgZmxleGliaWxpdHkiLFtbIkZyb250IGxlZyByYWlzZXMiLCIyIMOXIDEwL2xlZyJdLFsiU2lkZSBsZWcgcmFpc2VzIiwiMiDDlyAxMC9sZWciXSxbIkNvbnRyb2xsZWQgZnJvbnQga2lja3MiLCIyIMOXIDUvbGVnIl0sWyJDb250cm9sbGVkIHNpZGUga2lja3MiLCIyIMOXIDUvbGVnIl1dXQp9Owpjb25zdCBHVUlERT1bIldhcm0gdXAgYmVmb3JlIGRlZXAgc3RyZXRjaGluZy4iLCJLZWVwIG1vcm5pbmcgYW5kIG5pZ2h0dGltZSBzZXNzaW9ucyBnZW50bGUuIiwiQXZvaWQgbG9uZyBzdGF0aWMgaG9sZHMgaW1tZWRpYXRlbHkgYmVmb3JlIGludGVuc2UgdHJhaW5pbmcuIiwiQnJpZGdlIHByb2dyZXNzaW9uIDLigJMzIHRpbWVzIHBlciB3ZWVrLCBvbmx5IHdoZW4gc2hvdWxkZXItcGFpbi1mcmVlLiIsIlJlZHVjZSBpbnRlbnNpdHkgaWYgeW91IGV4cGVyaWVuY2UgbGluZ2VyaW5nIHNvcmVuZXNzIG9yIGpvaW50IHBhaW4uIl07CgovKiBibG9ja3M6IFtzdGFydCxlbmQsa2luZCxsYWJlbCx0aXRsZSxleHRyYV0gKi8KY29uc3QgTVM9WyI4OjMwIiwiODo0MCIsInN0ciIsIlN0ciIsIk1vcm5pbmcgc3RyZXRjaCIse3N0cjoibW9ybmluZyJ9XTsKY29uc3QgRlM9KGEsYixsZWcpPT5bYSxiLCJzdHIiLCJTdHJldGNoIiwiU3RyZXRjaCDCtyBmdWxsIHJvdXRpbmUiLHtzdHI6ImZ1bGwiLGxlZ31dOwpjb25zdCBDT1JFPShhLGIpPT5bYSxiLCJjb3JlIiwiQ29yZSIsIkNvcmUiLHtleDpbIkRyYWdvbiBmbGFnIG5lZ2F0aXZlc3wyw5c1IiwiSGFuZ2luZyBsZWcgcmFpc2V8M8OXMTAiLCJDYWJsZSBjcnVuY2h8MsOXMTUiXX1dOwpjb25zdCBOSVA9KGEsYixsKT0+W2EsYiwiYXJtcyIsIkFybXMiLCJKZWZmIE5pcHBhcmQgYXJtcyIse2xpbmU6bCsiIMK3IGZvbGxvdyB0aGUgcHJvZ3JhbSdzIHByb2dyZXNzaW9uIn1dOwpjb25zdCBCQj0oYSxiLHRpdGxlLHN0ZXBzLGhpcCk9PlthLGIsImJib3kiLCJCYm95Iix0aXRsZSx7c3RlcHMsaGlwfV07CmNvbnN0IFVQUEVSX1NUUj1bIipCZW5jaCBwcmVzc3wzw5c1IiwiT3ZlcmhlYWQgcHJlc3N8M8OXNSIsIlB1bGwtdXBzfDLDlzgiLCJCYXJiZWxsIHJvd3wyw5cxMCIsIkluY2xpbmUgREIgcHJlc3N8MsOXMTAiLCJSZWFyIGRlbHQgZmx5ICsgbGF0ZXJhbCByYWlzZXwyw5cxNSBzdXBlcnNldCJdOwpjb25zdCBVUFBFUl9IWVA9WyIqSW5jbGluZSBEQiBwcmVzc3wzw5cxMCIsIkJlbmNoIHByZXNzfDTDlzjigJMxMCIsIlB1bGwtdXBzfDLDlzEwIiwiQmFyYmVsbCByb3d8MsOXMTIiLCJPdmVyaGVhZCBwcmVzc3wzw5c4IiwiUmVhciBkZWx0IGZseSArIGxhdGVyYWwgcmFpc2V8MsOXMTUgc3VwZXJzZXQiXTsKY29uc3QgTE9XRVJfU1E9WyIqQmFjayBzcXVhdHwzw5c1IiwiSGV4IGJhciBkZWFkbGlmdCBAIH43MCV8M8OXNSIsIkJ1bGdhcmlhbiBzcGxpdCBzcXVhdHwyw5c4L3NpZGUiLCJIYW1zdHJpbmcgY3VybHwyw5cxMiIsIkNhbGYgcmFpc2V8MsOXMTUiXTsKY29uc3QgTE9XRVJfSEVYPVsiKkhleCBiYXIgZGVhZGxpZnR8M8OXNSIsIkJhY2sgc3F1YXQgQCB+NzAlfDPDlzUiLCJIYW5nIGNsZWFuc3wzw5c0IiwiQ2FsZiByYWlzZXwyw5cxNSJdOwpjb25zdCBXRURfUExZTz1bIlJpbSB0b3VjaGVzfDPDlzUiLCJCcm9hZCBqdW1wc3wzw5c0IiwiUG9nbyBqdW1wc3wzw5cxNSJdOwpjb25zdCBTQVRfUExZTz1bIkJveCBqdW1wc3wzw5c0IiwiQnJvYWQganVtcHN8M8OXNSIsIlBvZ28ganVtcHN8M8OXMTUiLCJKdW1waW5nIHN3aXRjaCBzcGxpdCBzcXVhdHN8M8OXNi9zaWRlIl07Cgpjb25zdCBNT049W01TLEJCKCI4OjQwIiwiOTo1MCIsIkJib3kgwrcgcG93ZXIgZGF5IixbWyJXYXJtdXAiLDEwXSxbIlBvd2VyIHByb2dyZXNzaW9ucyIsMjUsIkgiXSxbIkZyZWV6ZSBzdGFja3MgJiBob2xkcyIsMTAsIk0iXSxbIkN5cGhlciIsMTAsIk0iXSxbIkhpcCBwcm9ncmFtIiwxNSwiTCJdXSwiZWFzeSIpLAogWyI5OjUwIiwiMTE6MDUiLCJ1cHBlciIsIlVwcGVyIiwiVXBwZXIgc3RyZW5ndGgiLHtleDpVUFBFUl9TVFJ9XSxOSVAoIjExOjA1IiwiMTE6MzUiLCJTdXBwbGVtZW50YWwgQSIpLENPUkUoIjExOjM1IiwiMTE6NTAiKSxGUygiMTE6NTAiLCIxMjoyMCIpXTsKY29uc3QgVFVFPVtNUyxbIjg6NDAiLCI5OjU1IiwibG93ZXIiLCJMb3dlciIsIkxvd2VyOiBzcXVhdCBoZWF2eSIse2V4OkxPV0VSX1NRfV0sRlMoIjk6NTUiLCIxMDoyNSIsMSldOwpjb25zdCBXRUQ9W01TLFsiODo0MCIsIjk6MDAiLCJqdW1wIiwiUGx5byIsIlBseW9zIix7ZXg6V0VEX1BMWU8sbGluZToiTWF4IGVmZm9ydCwgZnVsbCByZXN0LiBTdG9wIHdoZW4gaGVpZ2h0IGRyb3BzLiJ9XSwKIEJCKCI5OjAwIiwiMTA6MjAiLCJCYm95IMK3IGhpcCBkYXkiLFtbIldhcm11cCIsMTBdLFsiUG93ZXIgcHJvZ3Jlc3Npb25zIiwxNSwiTSJdLFsiRnJlZXplIHN0YWNrcyAmIGhvbGRzIiwxNSwiSCJdLFsiQ3lwaGVyIiwxMCwiTCJdLFsiSGlwIHByb2dyYW0iLDMwLCJIIl1dLCJ3ZWQiKSxGUygiMTA6MjAiLCIxMDo1MCIpXTsKY29uc3QgVEhVPVtNUyxbIjg6NDAiLCI5OjAwIiwiYmlrZSIsIkJpa2UiLCJBc3NhdWx0IGJpa2UiLHtsaW5lOiI1IMOXIDIwIHNlYyBhbGwtb3V0IMK3IDkwIHNlYyBlYXN5IHNwaW4gYmV0d2VlbiJ9XSxDT1JFKCI5OjAwIiwiOToxNSIpLEZTKCI5OjE1IiwiOTo0NSIpXTsKY29uc3QgU0FUPVtNUyxbIjg6NDAiLCI5OjAwIiwianVtcCIsIlBseW8iLCJQbHlvcyIse2V4OlNBVF9QTFlPLGxpbmU6Ik1heCBlZmZvcnQsIGZ1bGwgcmVzdC4gU3RvcCB3aGVuIGhlaWdodCBkcm9wcy4ifV0sCiBCQigiOTowMCIsIjEwOjM1IiwiQmJveSDCtyBiaWcgc2Vzc2lvbiIsW1siV2FybXVwIiwxMF0sWyJQb3dlciBwcm9ncmVzc2lvbnMiLDI1LCJIIl0sWyJGcmVlemUgc3RhY2tzICYgaG9sZHMiLDE1LCJNIl0sWyJDeXBoZXIiLDIwLCJIIl0sWyJIaXAgcHJvZ3JhbSIsMjUsIkgiXV0sInNhdCIpLAogTklQKCIxMDozNSIsIjExOjM1IiwiRGF5IDEiKSxDT1JFKCIxMTozNSIsIjExOjUwIiksRlMoIjExOjUwIiwiMTI6MjAiKV07CmNvbnN0IFNVTj1bTVMsWyI4OjQwIiwiOTozMCIsInJ1biIsIlJ1biA1bWkiLCJFYXN5IHJ1biDCtyA1IG1pIix7bGluZToiQ29udmVyc2F0aW9uYWwgcGFjZSB0aGUgd2hvbGUgd2F5LiBSZXN0IG9mIHRoZSBkYXkgb2ZmOiBubyBsaWZ0aW5nLCBubyBiYm95LiJ9XSxGUygiOTozMCIsIjEwOjAwIildOwpjb25zdCBXRUVLUz17CiBBOltNT04sVFVFLFdFRCxUSFUsW01TLEJCKCI4OjQwIiwiOTo0MCIsIkJib3kgwrcgbW9kZXJhdGUiLFtbIldhcm11cCIsMTBdLFsiUG93ZXIgcHJvZ3Jlc3Npb25zIiwxNSwiTSJdLFsiRnJlZXplIHN0YWNrcyAmIGhvbGRzIiwxMCwiTSJdLFsiQ3lwaGVyIiwxMCwiTSJdLFsiSGlwIHByb2dyYW0iLDE1LCJNIl1dLCJlYXN5IiksCiAgIFsiOTo0MCIsIjEwOjU1IiwidXBwZXIiLCJVcHBlciIsIlVwcGVyIHNpemUiLHtleDpVUFBFUl9IWVB9XSxOSVAoIjEwOjU1IiwiMTE6MjUiLCJTdXBwbGVtZW50YWwgQiIpLEZTKCIxMToyNSIsIjExOjU1IildLFNBVCxTVU5dLAogQjpbTU9OLFRVRSxXRUQsVEhVLFtNUyxCQigiODo0MCIsIjk6NDAiLCJCYm95IMK3IGxpZ2h0IixbWyJXYXJtdXAiLDEwXSxbIlBvd2VyIHByb2dyZXNzaW9ucyIsMTUsIkwiXSxbIkZyZWV6ZSBzdGFja3MgJiBob2xkcyIsMTAsIkwiXSxbIkN5cGhlciIsMTAsIkwiXSxbIkhpcCBwcm9ncmFtIiwxNSwiTCJdXSwiZWFzeSIpLAogICBbIjk6NDAiLCIxMDo1NSIsImxvd2VyIiwiSGV4IiwiTG93ZXI6IGhleCBoZWF2eSIse2V4OkxPV0VSX0hFWH1dLE5JUCgiMTA6NTUiLCIxMToyNSIsIlN1cHBsZW1lbnRhbCBCIiksRlMoIjExOjI1IiwiMTE6NTUiLDEpXSxTQVQsU1VOXQp9OwoKY29uc3QgU1RBUlQ9NSo2MCxFTkQ9MjMqNjA7CmNvbnN0IE5TPVsiMjI6MDAiLCIyMjoxMCIsInN0ciIsIlN0ciIsIk5pZ2h0IHN0cmV0Y2giLHtzdHI6Im5pZ2h0In1dOwpjb25zdCAkPWlkPT5kb2N1bWVudC5nZXRFbGVtZW50QnlJZChpZCk7CmNvbnN0IG1pbnM9dD0+e2xldCBbaCxtXT10LnNwbGl0KCI6IikubWFwKE51bWJlcik7aWYoaDw1KWgrPTEyO3JldHVybiBoKjYwK219Owpjb25zdCBkaXNwPXQ9Pntjb25zdCB2PW1pbnModCksaD1NYXRoLmZsb29yKHYvNjApLG09diU2MDtyZXR1cm4gYCR7aD4xMj9oLTEyOmh9OiR7U3RyaW5nKG0pLnBhZFN0YXJ0KDIsIjAiKX1gfTsKY29uc3QgZm10PXQ9PmRpc3AodCkrKG1pbnModCk+PTcyMD8iIFBNIjoiIEFNIik7CmNvbnN0IHN0b3JlPXtnZXQoayl7dHJ5e3JldHVybiBsb2NhbFN0b3JhZ2UuZ2V0SXRlbShrKX1jYXRjaChlKXtyZXR1cm4gbnVsbH19LHNldChrLHYpe3RyeXtsb2NhbFN0b3JhZ2Uuc2V0SXRlbShrLHYpfWNhdGNoKGUpe319fTsKY29uc3QgdG9kYXlJZHg9KG5ldyBEYXRlKCkuZ2V0RGF5KCkrNiklNzsKZnVuY3Rpb24gbW9uZGF5T2YoZCl7Y29uc3QgeD1uZXcgRGF0ZShkLmdldEZ1bGxZZWFyKCksZC5nZXRNb250aCgpLGQuZ2V0RGF0ZSgpKTt4LnNldERhdGUoeC5nZXREYXRlKCktKCh4LmdldERheSgpKzYpJTcpKTtyZXR1cm4geH0KZnVuY3Rpb24gaXNvKGQpe3JldHVybiBkLmdldEZ1bGxZZWFyKCkrIi0iK1N0cmluZyhkLmdldE1vbnRoKCkrMSkucGFkU3RhcnQoMiwiMCIpKyItIitTdHJpbmcoZC5nZXREYXRlKCkpLnBhZFN0YXJ0KDIsIjAiKX0KZnVuY3Rpb24gY3VycmVudExldHRlcigpewogIGNvbnN0IHY9c3RvcmUuZ2V0KCJzdGFydERhdGUiKXx8aXNvKG1vbmRheU9mKG5ldyBEYXRlKCkpKTsKICAkKCJzZCIpLnZhbHVlPXY7CiAgY29uc3QgW3ksbSxkZF09di5zcGxpdCgiLSIpLm1hcChOdW1iZXIpOwogIGNvbnN0IHdlZWtzPU1hdGgucm91bmQoKG1vbmRheU9mKG5ldyBEYXRlKCkpLW1vbmRheU9mKG5ldyBEYXRlKHksbS0xLGRkKSkpLyg3Kjg2NGU1KSk7CiAgcmV0dXJuICJBQiJbKCh3ZWVrcyUyKSsyKSUyXTsKfQpsZXQgbm93TD1jdXJyZW50TGV0dGVyKCksd2Vlaz1ub3dMOwoKZnVuY3Rpb24gcHhQZXJNaW4oKXtjb25zdCB0b3A9JCgiZ3JpZCIpLmdldEJvdW5kaW5nQ2xpZW50UmVjdCgpLnRvcCt3aW5kb3cuc2Nyb2xsWSxnPSQoImdvYWxzIikub2Zmc2V0SGVpZ2h0O3JldHVybiBNYXRoLm1heCgwLjMsKHdpbmRvdy5pbm5lckhlaWdodC10b3AtZy0xNCkvKEVORC1TVEFSVCkpfQpmdW5jdGlvbiByZW5kZXIoKXsKICAkKCJ3ayIpLmlubmVySFRNTD0iQUIiLnNwbGl0KCIiKS5tYXAobD0+YDxidXR0b24gY2xhc3M9IndiJHtsPT09d2Vlaz8iIG9uIjoiIn0iIGRhdGEtdz0iJHtsfSIgYXJpYS1wcmVzc2VkPSIke2w9PT13ZWVrfSI+JHtsfTwvYnV0dG9uPmApLmpvaW4oIiIpOwogICQoInN1YiIpLnRleHRDb250ZW50PWBXZWVrICR7d2Vla30ke3dlZWs9PT1ub3dMPyIgwrcgdGhpcyB3ZWVrIjoiIn0gwrcgdGFwIGFueSBibG9ja2A7CiAgY29uc3Qgc2hvd1RvZGF5PXdlZWs9PT1ub3dMOwogICQoImRheXMiKS5pbm5lckhUTUw9IjxkaXY+PC9kaXY+IitEQVlTLm1hcCgoZCxpKT0+YDxkaXYgY2xhc3M9IiR7c2hvd1RvZGF5JiZpPT09dG9kYXlJZHg/InRvZGF5IjoiIn0iPiR7ZH08L2Rpdj5gKS5qb2luKCIiKTsKICBjb25zdCBwcG09cHhQZXJNaW4oKSxIPShFTkQtU1RBUlQpKnBwbTsKICBsZXQgdGltZXM9IiI7Zm9yKGxldCB0PVNUQVJUO3Q8PUVORDt0Kz02MCl7Y29uc3QgaD1NYXRoLmZsb29yKHQvNjApO3RpbWVzKz1gPHNwYW4gc3R5bGU9InRvcDokeyh0LVNUQVJUKSpwcG19cHgke3Q9PT1TVEFSVD8iO3RyYW5zZm9ybTpub25lIjp0PT09RU5EPyI7dHJhbnNmb3JtOnRyYW5zbGF0ZVkoLTEwMCUpIjoiIn0iPiR7aD09PTEyPyJOT09OIjooaD4xMj9oLTEyOmgpKyhoPj0xMj8iUE0iOiJBTSIpfTwvc3Bhbj5gfQogIGxldCBsaW5lcz0iIjtmb3IobGV0IHQ9U1RBUlQrMzA7dDxFTkQ7dCs9MzApe2xpbmVzKz1gPGRpdiBjbGFzcz0iaGwke3QlNjA9PT0wPyIgaHIiOiIifSIgc3R5bGU9InRvcDokeyh0LVNUQVJUKSpwcG19cHgiPjwvZGl2PmB9CiAgY29uc3QgY29scz1XRUVLU1t3ZWVrXS5tYXAoZD0+Wy4uLmQsTlNdKS5tYXAoKGJsb2NrcyxkaSk9PmA8ZGl2IGNsYXNzPSJjb2wke3Nob3dUb2RheSYmZGk9PT10b2RheUlkeD8iIHRvZGF5IjoiIn0iIHN0eWxlPSJoZWlnaHQ6JHtIfXB4Ij4ke2xpbmVzfSR7YmxvY2tzLm1hcCgoYixiaSk9PnsKICAgIGNvbnN0IHRvcD0obWlucyhiWzBdKS1TVEFSVCkqcHBtLGg9KG1pbnMoYlsxXSktbWlucyhiWzBdKSkqcHBtLTI7CiAgICByZXR1cm4gYDxidXR0b24gY2xhc3M9ImJsayR7aDwxMT8iIGRvdCI6aDwzMD8iIHRpbnkiOiIifSIgc3R5bGU9InRvcDoke3RvcCsxfXB4O2hlaWdodDoke2h9cHg7LS1jOiR7S1tiWzJdXVsxXX0iIGRhdGEtZD0iJHtkaX0iIGRhdGEtYj0iJHtiaX0iIGFyaWEtbGFiZWw9IiR7RlVMTFtkaV19ICR7Yls0XX0gJHtmbXQoYlswXSl9IHRvICR7Zm10KGJbMV0pfSI+JHtiWzNdfTxlbT4ke2Rpc3AoYlswXSl9PC9lbT48L2J1dHRvbj5gfSkuam9pbigiIil9PC9kaXY+YCkuam9pbigiIik7CiAgJCgiZ3JpZCIpLmlubmVySFRNTD1gPGRpdiBjbGFzcz0idGltZXMiIHN0eWxlPSJoZWlnaHQ6JHtIfXB4Ij4ke3RpbWVzfTwvZGl2PmArY29sczsKfQpmdW5jdGlvbiBleExpc3QoYXJyKXtyZXR1cm4gYDx1bCBjbGFzcz0iZXgiPiR7YXJyLm1hcChlPT57Y29uc3QgbWFpbj1lLnN0YXJ0c1dpdGgoIioiKTtjb25zdCBbbixzXT1lLnJlcGxhY2UoIioiLCIiKS5zcGxpdCgifCIpO3JldHVybiBgPGxpIGNsYXNzPSIke21haW4/Im1haW4iOiIifSI+PGI+JHtufTwvYj48c3Bhbj4ke3N8fCIifTwvc3Bhbj48L2xpPmB9KS5qb2luKCIiKX08L3VsPmB9CmZ1bmN0aW9uIGhpcExpc3QoaCl7cmV0dXJuIGA8cCBjbGFzcz0ic3ViIj5IaXAgcHJvZ3JhbSDCtyAke2gubmFtZX08L3A+PHVsIGNsYXNzPSJleCI+JHtoLmV4Lm1hcCgoW24scyxkXSk9PmA8bGk+PGI+JHtufTwvYj48c3Bhbj4ke3N9PC9zcGFuPjxzbWFsbD4ke2R9PC9zbWFsbD48L2xpPmApLmpvaW4oIiIpfTwvdWw+YH0KZnVuY3Rpb24gc3RyTGlzdChrKXtjb25zdCBbdCxpdGVtc109U1RSW2tdO3JldHVybiBgPHAgY2xhc3M9InN1YiI+JHt0fTwvcD48dWwgY2xhc3M9ImV4Ij4ke2l0ZW1zLm1hcCgoW24sc10pPT5gPGxpPjxiPiR7bn08L2I+PHNwYW4+JHtzfTwvc3Bhbj48L2xpPmApLmpvaW4oIiIpfTwvdWw+YH0KZnVuY3Rpb24gb3Blbih0aXRsZSx3aGVuLGMsYm9keSl7CiAgJCgicHQiKS5pbm5lckhUTUw9YDxzcGFuIGNsYXNzPSJ0YWciIHN0eWxlPSItLWM6JHtjfSI+PC9zcGFuPiR7dGl0bGV9YDskKCJwdyIpLnRleHRDb250ZW50PXdoZW47JCgicGJvZHkiKS5pbm5lckhUTUw9Ym9keTsKICAkKCJvdiIpLmNsYXNzTGlzdC5hZGQoIm9wZW4iKTskKCJwYW5lIikuY2xhc3NMaXN0LmFkZCgib3BlbiIpOyQoInB4IikuZm9jdXMoKTsKfQpmdW5jdGlvbiBjbG9zZSgpeyQoIm92IikuY2xhc3NMaXN0LnJlbW92ZSgib3BlbiIpOyQoInBhbmUiKS5jbGFzc0xpc3QucmVtb3ZlKCJvcGVuIil9CmZ1bmN0aW9uIHNob3coZGksYmkpewogIGNvbnN0IGI9Wy4uLldFRUtTW3dlZWtdW2RpXSxOU11bYmldLHg9Yls1XXx8e307CiAgbGV0IGJvZHk9IiI7CiAgaWYoeC5zdGVwcylib2R5Kz1gPHAgY2xhc3M9InN1YiI+U2Vzc2lvbiBvcmRlcjwvcD48ZGl2IGNsYXNzPSJzdGVwcyI+JHt4LnN0ZXBzLm1hcCgoW24sbSxpXSk9PmA8c3BhbiBjbGFzcz0ic3QgJHtpfHwiIn0iPiR7bn0gPGVtPiR7bX0gbWluJHtpPyIgwrcgIit7SDoiaGFyZCIsTToibWVkaXVtIixMOiJlYXN5In1baV06IiJ9PC9lbT48L3NwYW4+YCkuam9pbigiIil9PC9kaXY+YDsKICBpZih4LmV4KWJvZHkrPWV4TGlzdCh4LmV4KTsKICBpZih4LmxpbmUpYm9keSs9YDxwIGNsYXNzPSJ0eHQiPiR7eC5saW5lfTwvcD5gOwogIGlmKHguaGlwKWJvZHkrPWhpcExpc3QoSElQW3guaGlwXSk7CiAgaWYoeC5zdHIpYm9keSs9c3RyTGlzdCh4LnN0cik7CiAgaWYoeC5sZWcpYm9keSs9c3RyTGlzdCgibGVnIik7CiAgb3BlbihiWzRdLGAke0ZVTExbZGldfSDCtyBXZWVrICR7d2Vla30gwrcgJHtmbXQoYlswXSl94oCTJHtmbXQoYlsxXSl9YCxLW2JbMl1dWzFdLGJvZHkpOwp9CiQoImdyaWQiKS5hZGRFdmVudExpc3RlbmVyKCJjbGljayIsZT0+e2NvbnN0IHQ9ZS50YXJnZXQuY2xvc2VzdCgiLmJsayIpO2lmKHQpc2hvdygrdC5kYXRhc2V0LmQsK3QuZGF0YXNldC5iKX0pOwokKCJvdiIpLmFkZEV2ZW50TGlzdGVuZXIoImNsaWNrIixjbG9zZSk7JCgicHgiKS5hZGRFdmVudExpc3RlbmVyKCJjbGljayIsY2xvc2UpOwpkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCJrZXlkb3duIixlPT57aWYoZS5rZXk9PT0iRXNjYXBlIiljbG9zZSgpfSk7CiQoIndrIikuYWRkRXZlbnRMaXN0ZW5lcigiY2xpY2siLGU9Pntjb25zdCBiPWUudGFyZ2V0LmNsb3Nlc3QoIi53YiIpO2lmKCFiKXJldHVybjt3ZWVrPWIuZGF0YXNldC53O3JlbmRlcigpfSk7CmxldCBydDt3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigicmVzaXplIiwoKT0+e2NsZWFyVGltZW91dChydCk7cnQ9c2V0VGltZW91dChyZW5kZXIsMTIwKX0pOwoKJCgibGVnZW5kIikuaW5uZXJIVE1MPU9iamVjdC52YWx1ZXMoSykubWFwKChbbixjXSk9PmA8c3Bhbj48aSBzdHlsZT0iYmFja2dyb3VuZDoke2N9Ij48L2k+JHtufTwvc3Bhbj5gKS5qb2luKCIiKTsKJCgiaGlwUmVmIikuaW5uZXJIVE1MPWA8cCBjbGFzcz0ibm90ZSIgc3R5bGU9Im1hcmdpbjowIDAgOHB4Ij5MYXN0IHBhcnQgb2YgZXZlcnkgYmJveSBzZXNzaW9uLiBBbGwgc3RyZW5ndGg7IHlvdXIgc3RyZXRjaCByb3V0aW5lcyBjb3ZlciB0aGUgcGFzc2l2ZSB3b3JrLjwvcD5gKwogIFsid2VkIiwic2F0IiwiZWFzeSJdLm1hcChrPT5gPGRpdiBjbGFzcz0iY2FyZCIgc3R5bGU9Ii0tYzp2YXIoLS1iYm95KSI+PGg0PiR7SElQW2tdLm5hbWV9PC9oND4ke2hpcExpc3QoSElQW2tdKS5yZXBsYWNlKC88cCBjbGFzcz0ic3ViIj4uKj88XC9wPi8sYDxwIGNsYXNzPSJzdWIiPiR7SElQW2tdLnN1Yn08L3A+YCl9PC9kaXY+YCkuam9pbigiIikrCiAgYDxwIGNsYXNzPSJub3RlIj5Zb3UnbGwgbmVlZDogYW5rbGUgd2VpZ2h0cywgYSBtaW5pIGJhbmQsIGEgYmVuY2gsIDIgeW9nYSBibG9ja3MsIGR1bWJiZWxscyBvciBhIGtldHRsZWJlbGwsIGEgYmFyYmVsbCBhbmQgYSBwbGF0ZS48L3A+YDsKJCgic3RyUmVmIikuaW5uZXJIVE1MPVsibW9ybmluZyIsImZ1bGwiLCJuaWdodCIsImxlZyJdLm1hcChrPT5gPGRpdiBjbGFzcz0iY2FyZCIgc3R5bGU9Ii0tYzp2YXIoLS1zdHIpIj4ke3N0ckxpc3QoaykucmVwbGFjZSgnY2xhc3M9InN1YiInLCdjbGFzcz0ic3ViIiBzdHlsZT0ibWFyZ2luLXRvcDowIicpfTwvZGl2PmApLmpvaW4oIiIpKwogIGA8ZGl2IGNsYXNzPSJjYXJkIiBzdHlsZT0iLS1jOnZhcigtLXN0cikiPjxoND5HdWlkZWxpbmVzPC9oND48dWwgY2xhc3M9ImdsIj4ke0dVSURFLm1hcChnPT5gPGxpPiR7Z308L2xpPmApLmpvaW4oIiIpfTwvdWw+PC9kaXY+YDsKCmZ1bmN0aW9uIGNsdWIoKXsKICBjb25zdCBpZHM9W1sibWIiLCJ2YXIoLS11cHBlcikiXSxbIm1zIiwidmFyKC0tbG93ZXIpIl0sWyJtaCIsInZhcigtLWJib3kpIl1dOwogIGxldCB0PTA7Y29uc3QgcGFydHM9aWRzLm1hcCgoW2lkLGNdKT0+e2NvbnN0IHY9TWF0aC5tYXgoMCxOdW1iZXIoJChpZCkudmFsdWUpfHwwKTt0Kz12O3JldHVybiBbdixjXX0pOwogICQoInRvdCIpLmlubmVySFRNTD1gJHt0fSA8c21hbGw+LyAxMDAwIGxiPC9zbWFsbD5gOwogICQoImJhciIpLmlubmVySFRNTD1wYXJ0cy5tYXAoKFt2LGNdKT0+YDxpIHN0eWxlPSJ3aWR0aDoke01hdGgubWluKDEwMCx2LzEwKX0lO2JhY2tncm91bmQ6JHtjfSI+PC9pPmApLmpvaW4oIiIpOwogICQoImxlZnQiKS50ZXh0Q29udGVudD10Pj0xMDAwPyJZb3UncmUgaW4gdGhlIGNsdWIuIjp0P2AkezEwMDAtdH0gbGIgdG8gZ28uYDoiRW50ZXIgeW91ciBtYXhlcyBiZWxvdy4iOwp9CmZvcihjb25zdCBpZCBvZiBbIm1iIiwibXMiLCJtaCJdKXtjb25zdCBlbD0kKGlkKTtlbC52YWx1ZT1zdG9yZS5nZXQoaWQpfHwiIjtlbC5hZGRFdmVudExpc3RlbmVyKCJpbnB1dCIsKCk9PntzdG9yZS5zZXQoaWQsZWwudmFsdWUpO2NsdWIoKX0pfQpmdW5jdGlvbiByZXNldCgpe25vd0w9Y3VycmVudExldHRlcigpO3dlZWs9bm93TDtyZW5kZXIoKX0KJCgic2QiKS5hZGRFdmVudExpc3RlbmVyKCJjaGFuZ2UiLCgpPT57aWYoJCgic2QiKS52YWx1ZSl7c3RvcmUuc2V0KCJzdGFydERhdGUiLCQoInNkIikudmFsdWUpO3Jlc2V0KCl9fSk7CiQoIm5vdyIpLmFkZEV2ZW50TGlzdGVuZXIoImNsaWNrIiwoKT0+e3N0b3JlLnNldCgic3RhcnREYXRlIixpc28obW9uZGF5T2YobmV3IERhdGUoKSkpKTtyZXNldCgpfSk7CnJlbmRlcigpO2NsdWIoKTsKaWYoZG9jdW1lbnQuZm9udHMmJmRvY3VtZW50LmZvbnRzLnJlYWR5KWRvY3VtZW50LmZvbnRzLnJlYWR5LnRoZW4ocmVuZGVyKTsKfQo8L3NjcmlwdD4KPC9ib2R5Pgo8L2h0bWw+Cg==";
+let _schedCache = null;
+const scheduleHtml = () => _schedCache || (_schedCache = new TextDecoder().decode(Uint8Array.from(atob(SCHEDULE_B64), c => c.charCodeAt(0))));
+
+// ─── HOME TAB ────────────────────────────────────────────────────────────────
+function HomeTab({ habits, setHabits, goals, setGoals, settings, goToDay, journalEntries, addEntry, addWeight }) {
+  const draft = loadDraft();
+  const [tasks, setTasks] = useState(draft?.tasks ?? []);
+  const [newTask, setNewTask] = useState("");
+  const [mood, setMood] = useState(draft?.mood ?? 5);
+  const [journalText, setJournalText] = useState(draft?.journalText ?? "");
+  const [habitsDone, setHabitsDone] = useState(draft?.habitsDone ?? {});
+  const [saved, setSaved] = useState(false);
+  const [weightInput, setWeightInput] = useState(draft?.weightInput ?? "");
+  const [progressPhoto, setProgressPhoto] = useState(draft?.progressPhoto ?? null);
+  const [journalPhoto, setJournalPhoto] = useState(draft?.journalPhoto ?? null);
+  const [video, setVideo] = useState(null);
+  const [musicTag, setMusicTag] = useState(draft?.musicTag ?? "");
+  const [expanded, setExpanded] = useState(false);
+  const [showAttachMenu, setShowAttachMenu] = useState(false);
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [showSched, setShowSched] = useState(false);
+
+  // Audio log
+  const [recording, setRecording] = useState(false);
+  const [audioBlob, setAudioBlob] = useState(null);
+  const [audioTimer, setAudioTimer] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
+  const [audioMode, setAudioMode] = useState("day");
+  const [topic, setTopic] = useState(TOPICS[0]);
+  const mediaRef = useRef(null); const timerRef = useRef(null); const chunksRef = useRef([]);
+  const journalPhotoInputRef = useRef(null); const journalVideoInputRef = useRef(null);
+
+  const done = tasks.filter(t => t.done).length;
+  const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+  const toggleTask = (id) => setTasks(ts => ts.map(t => t.id === id ? { ...t, done: !t.done } : t));
+  const addTask = () => { if (!newTask.trim()) return; setTasks(ts => [...ts, { id: Date.now(), text: newTask, done: false, carry: false, missedDays: 0 }]); setNewTask(""); };
+  const deleteTask = (id) => setTasks(ts => ts.filter(t => t.id !== id));
+  const taskReorder = useReorder(tasks.length, (from, to) => setTasks(ts => reorderArray(ts, from, to)));
+  const toggleHabitDone = (id) => setHabitsDone(s => ({ ...s, [id]: !s[id] }));
+
+  const weekAnchor = new Date(TODAY); weekAnchor.setDate(TODAY.getDate() + weekOffset * 7);
+  const anchorDow = weekAnchor.getDay();
+  const weekDays = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(weekAnchor); d.setDate(weekAnchor.getDate() - anchorDow + i);
+    return { label: DAY_NAMES[i].slice(0, 1), date: d.getDate(), fullDate: d, today: sameDay(d, TODAY), hasEntry: hasEntryOn(journalEntries, d) };
+  });
+
+  const handleProgressPhoto = (e) => { const file = e.target.files?.[0]; if (!file) return; const r = new FileReader(); r.onload = () => setProgressPhoto(r.result); r.readAsDataURL(file); };
+  const handleJournalPhoto = (e) => { const file = e.target.files?.[0]; if (!file) return; const r = new FileReader(); r.onload = () => setJournalPhoto(r.result); r.readAsDataURL(file); setShowAttachMenu(false); };
+  const handleVideo = (e) => { const file = e.target.files?.[0]; if (!file) return; setVideo(URL.createObjectURL(file)); setShowAttachMenu(false); };
+  const removeVideo = () => setVideo(null);
+  const addMusicTag = () => { const val = window.prompt("Song or artist"); if (val && val.trim()) setMusicTag(val.trim()); setShowAttachMenu(false); };
+  const rerollTopic = () => setTopic(TOPICS[Math.floor(Math.random() * TOPICS.length)]);
+  const resetAudio = () => { setAudioBlob(null); setAudioTimer(0); };
+
+  const startRec = async () => {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Audio recording isn't available here — this page needs to be loaded over HTTPS (or as the installed app) for microphone access to work.");
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Safari/iOS doesn't support "audio/webm" (the old hardcoded default), which
+      // made recordings fail there. Pick whichever mime type this browser actually
+      // supports instead of assuming one.
+      const candidates = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+      const mimeType = (window.MediaRecorder && candidates.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t))) || "";
+      const mr = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      mediaRef.current = mr; chunksRef.current = [];
+      mr.ondataavailable = e => { if (e.data && e.data.size > 0) chunksRef.current.push(e.data); };
+      mr.onstop = () => { setAudioBlob(new Blob(chunksRef.current, { type: mr.mimeType || mimeType || "audio/webm" })); setAudioDuration(audioTimer); stream.getTracks().forEach(t => t.stop()); };
+      mr.start(); setRecording(true); setAudioTimer(0);
+      timerRef.current = setInterval(() => setAudioTimer(s => { if (audioMode === "impromptu" && s >= 60) { stopRec(); return s; } return s + 1; }), 1000);
+    } catch (err) {
+      console.error("Recording error:", err);
+      let msg = "Couldn't start recording.";
+      if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") msg = "Microphone access was denied. Enable it for this app in your device/browser settings and try again.";
+      else if (err.name === "NotFoundError") msg = "No microphone found on this device.";
+      else if (err.name === "NotReadableError") msg = "Your microphone is already in use by another app.";
+      else if (err.message) msg = err.message;
+      alert(msg);
+    }
+  };
+  const stopRec = () => { if (mediaRef.current && recording) { mediaRef.current.stop(); setRecording(false); clearInterval(timerRef.current); } };
+  useEffect(() => () => clearInterval(timerRef.current), []);
+
+  // Persist today's in-progress state (tasks, mood, draft journal text, weight
+  // input, habit checkmarks, progress/journal photos) on every change, so it
+  // survives closing the app or a refresh. Audio and video attachments aren't
+  // included — they can't be safely stored this way — so those still reset
+  // until Save. Tomorrow this draft is ignored (see loadDraft) and a fresh one
+  // starts, since tasks and mood are meant to be for today only.
+  useEffect(() => {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        day: TODAY.toDateString(), tasks, mood, journalText, habitsDone, weightInput, progressPhoto, journalPhoto, musicTag,
+      }));
+    } catch {}
+  }, [tasks, mood, journalText, habitsDone, weightInput, progressPhoto, journalPhoto, musicTag]);
+
+  // Builds a snapshot of today (mood, journal text, which habits/tasks were
+  // done, whether photo/audio were attached) and hands it up to the shared
+  // journalEntries state so the Journal and You tabs see it immediately.
+  // You can save more than one entry on the same day — each Save adds a new
+  // entry, and the journal-specific fields clear afterward so the next one
+  // starts fresh (tasks/habit checkmarks stay, since those apply to the whole
+  // day rather than a single entry).
+  const saveEntry = () => {
+    const isFirstEntryToday = !journalEntries.some(e => sameDay(e.date, TODAY));
+    // Names/icons are captured here rather than looked up live later, so the
+    // entry still shows the right habit even if it's later renamed or deleted.
+    const habitsSnapshot = habits.map(h => ({ id: h.id, name: h.name, icon: h.icon, done: !!habitsDone[h.id] }));
+    const hit = habitsSnapshot.filter(h => h.done).length;
+    addEntry({
+      id: Date.now(), date: new Date(), mood, text: journalText,
+      words: journalText.split(/\s+/).filter(Boolean).length,
+      habitsSnapshot, habitsDone: hit, habitsTotal: habits.length,
+      tasksSnapshot: tasks.map(t => ({ text: t.text, done: t.done })),
+      hasPhoto: !!(progressPhoto || journalPhoto), hasAudio: !!audioBlob, audioDuration,
+    });
+    // Habit streaks are a once-a-day thing, so only bump them the first time
+    // you save today — otherwise logging a second entry would double-count.
+    if (isFirstEntryToday && habits.length) setHabits(hs => hs.map(h => habitsDone[h.id] ? { ...h, streak: h.streak + 1 } : { ...h, streak: 0 }));
+    const w = parseFloat(weightInput);
+    if (!isNaN(w)) addWeight({ date: new Date(TODAY), weight: w });
+    setJournalText(""); setMood(5); setJournalPhoto(null); resetAudio(); removeVideo(); setMusicTag("");
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  const reflectProps = { mood, setMood, journalText, setJournalText, progressPhoto, setProgressPhoto, handleProgressPhoto, settings, onExpand: () => setExpanded(true), recording, audioBlob, audioTimer, audioDuration, audioMode, setAudioMode, topic, setTopic, rerollTopic, startRec, stopRec, resetAudio, weightInput, setWeightInput };
+  const fullEditorProps = { journalText, setJournalText, journalPhoto, setJournalPhoto, video, removeVideo, musicTag, setMusicTag };
+
+  // "Streak at risk": once it's evening and there's a streak worth protecting,
+  // remind you before it's lost rather than only finding out tomorrow.
+  const streak = currentStreak(journalEntries);
+  const savedToday = journalEntries.some(e => sameDay(e.date, TODAY));
+  const streakAtRisk = streak > 0 && !savedToday && TODAY.getHours() >= 18;
+
+  return (
+    <div className="view-in" style={{ padding: "0 16px 28px" }}>
+      {streakAtRisk && (
+        <div style={{ background: `${C.red}18`, border: `1px solid ${C.red}55`, borderRadius: 12, padding: "12px 14px", marginTop: 16, display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 20 }}>⚠️</span>
+          <div style={{ fontSize: 12.5, color: C.text, lineHeight: 1.4 }}><strong>{streak}-day streak at risk.</strong> Save today's entry before midnight to keep it going.</div>
+        </div>
+      )}
+      <div style={{ paddingTop: 24, marginBottom: 16, display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+        <div>
+          <div style={{ fontSize: 11, color: C.textDim, fontWeight: 600, letterSpacing: "0.1em" }}>{DAY_NAMES[TODAY.getDay()].toUpperCase()} · {MONTH_NAMES[TODAY.getMonth()]} {TODAY.getDate()}</div>
+          <div style={{ fontSize: 34, fontWeight: 900, lineHeight: 1.1, marginTop: 4 }}>Today's <span style={{ color: C.yellow }}>Journal.</span></div>
+        </div>
+        {/* Opens the weekly training time-block schedule (embedded below as SCHEDULE_B64) */}
+        <button onClick={() => setShowSched(true)} aria-label="Training schedule" style={{ ...iconBtnStyle, width: 44, height: 44, fontSize: 20, borderRadius: 12 }}>🗓</button>
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 20 }}>
+        <button onClick={() => setWeekOffset(o => o - 1)} style={{ ...iconBtnStyle, width: 26, height: 26, fontSize: 13 }}>‹</button>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 4, flex: 1 }}>
+          {weekDays.map((d, i) => (
+            <div key={i} className="row-tap" onClick={() => goToDay(d.fullDate)} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, cursor: "pointer" }}>
+              <span style={{ fontSize: 9, fontWeight: 700, color: d.today ? C.yellow : C.textDim }}>{d.label}</span>
+              <div style={{ width: 30, height: 30, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: d.today ? C.yellow : "transparent", border: `1px solid ${d.today ? C.yellow : C.border}`, fontSize: 12, fontWeight: 800, color: d.today ? "#000" : C.textMid }}>{d.date}</div>
+              <div style={{ width: 4, height: 4, borderRadius: "50%", background: d.hasEntry ? C.yellow : C.bgRaised }} />
+            </div>
+          ))}
+        </div>
+        <button onClick={() => setWeekOffset(o => Math.min(0, o + 1))} disabled={weekOffset >= 0} style={{ ...iconBtnStyle, width: 26, height: 26, fontSize: 13, opacity: weekOffset >= 0 ? 0.3 : 1, cursor: weekOffset >= 0 ? "default" : "pointer" }}>›</button>
+      </div>
+
+      <SL>Tasks</SL>
+      {tasks.filter(t => t.carry && !t.done).length > 0 && <div style={{ fontSize: 11, color: C.yellowDim, fontWeight: 600, marginBottom: 8 }}>↩ {tasks.filter(t => t.carry && !t.done).length} carried over, unfinished</div>}
+      <Card>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
+          <div style={{ position: "relative", width: 36, height: 36, flexShrink: 0 }}>
+            <svg width="36" height="36" style={{ transform: "rotate(-90deg)" }}>
+              <circle cx="18" cy="18" r="15" fill="none" stroke={C.bgRaised} strokeWidth="3" />
+              <circle cx="18" cy="18" r="15" fill="none" stroke={C.yellow} strokeWidth="3" strokeDasharray={2 * Math.PI * 15} strokeDashoffset={2 * Math.PI * 15 * (1 - pct / 100)} strokeLinecap="round" style={{ transition: "stroke-dashoffset 0.7s ease" }} />
+            </svg>
+            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 900, color: C.yellow }}>{pct}%</div>
+          </div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.textMid }}>{done}/{tasks.length} done</div>
+        </div>
+        <div ref={taskReorder.containerRef}>
+        {tasks.map((t, i) => (
+          <div key={t.id} className="row-tap" onClick={() => toggleTask(t.id)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 6px", margin: "0 -6px", borderBottom: i < tasks.length - 1 ? `1px solid ${C.border}` : "none", cursor: "pointer", ...taskReorder.rowStyle(i) }}>
+            <DragHandle reorder={taskReorder} index={i} />
+            <div className="check-box" style={{ width: 22, height: 22, borderRadius: 6, flexShrink: 0, border: `2px solid ${t.done ? C.yellow : C.borderMid}`, background: t.done ? C.yellow : "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {t.done && <span style={{ fontSize: 11, color: "#000", fontWeight: 900, lineHeight: 1 }}>✓</span>}
+            </div>
+            <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: t.done ? C.textDim : C.text, textDecoration: t.done ? "line-through" : "none" }}>{t.text}</span>
+            {t.carry && !t.done && <span title={`Missed ${t.missedDays || 1} day${(t.missedDays || 1) > 1 ? "s" : ""}`} style={{ fontSize: 10, fontWeight: 800, color: "#fff", background: C.red, borderRadius: 999, minWidth: 16, height: 16, padding: "0 5px", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{t.missedDays || 1}</span>}
+            <button onClick={(e) => { e.stopPropagation(); deleteTask(t.id); }} style={{ background: "transparent", border: "none", color: C.textDim, fontSize: 16, cursor: "pointer", flexShrink: 0, padding: "2px 4px", lineHeight: 1 }}>×</button>
+          </div>
+        ))}
+        </div>
+        {tasks.length === 0 && <div style={{ fontSize: 12, color: C.textDim, padding: "8px 0" }}>No tasks yet — add one below.</div>}
+        <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+          <input value={newTask} onChange={e => setNewTask(e.target.value)} onKeyDown={e => e.key === "Enter" && addTask()} placeholder="Add a task..." style={{ flex: 1, background: C.bgRaised, border: `1px solid ${C.border}`, borderRadius: 8, padding: "9px 12px", color: C.text, fontSize: 13, outline: "none", fontFamily: "inherit" }} />
+          <button onClick={addTask} style={{ background: C.yellow, color: "#000", border: "none", borderRadius: 8, width: 36, fontWeight: 900, fontSize: 18, cursor: "pointer", flexShrink: 0 }}>+</button>
+        </div>
+      </Card>
+
+      <SL>Habits</SL>
+      <Card>
+        {habits.map((h, i) => (
+          <div key={h.id} className="row-tap" onClick={() => toggleHabitDone(h.id)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 6px", margin: "0 -6px", borderBottom: i < habits.length - 1 ? `1px solid ${C.border}` : "none", cursor: "pointer" }}>
+            <span style={{ fontSize: 18 }}>{h.icon}</span>
+            <div style={{ flex: 1 }}><div style={{ fontSize: 13, fontWeight: 600 }}>{h.name}</div><div style={{ fontSize: 11, color: C.yellow, marginTop: 2 }}>🔥 {h.streak}d</div></div>
+            <div className="check-box" style={{ width: 24, height: 24, borderRadius: 7, border: `2px solid ${habitsDone[h.id] ? C.yellow : C.borderMid}`, background: habitsDone[h.id] ? C.yellow : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              {habitsDone[h.id] && <span style={{ fontSize: 12, color: "#000", fontWeight: 900 }}>✓</span>}
+            </div>
+          </div>
+        ))}
+        {habits.length === 0 && <div style={{ fontSize: 12, color: C.textDim, padding: "8px 0" }}>No habits yet — add some from the You tab.</div>}
+      </Card>
+
+      {/* Q{n} Goals — just a reminder here, deliberately styled as tags rather
+          than a checklist. Checking them off happens on the You tab, not here. */}
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginTop: 22, marginBottom: 9 }}>
+        <Label style={{ marginBottom: 0 }}>Q{CURRENT_QUARTER} Goals</Label>
+        <span style={{ fontSize: 10, fontWeight: 700, color: C.textDim }}>{QUARTER_DAYS_LEFT}d left</span>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 12 }}>
+        {goals.map((g) => (
+          <span key={g.id} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 13px", borderRadius: 99, background: g.done ? C.green + "18" : C.bgCard, border: `1px solid ${g.done ? C.green + "55" : C.borderMid}`, fontSize: 12, fontWeight: 700, color: g.done ? C.green : C.text, textDecoration: g.done ? "line-through" : "none" }}>
+            {g.done && "🥳"}{g.text}
+          </span>
+        ))}
+        {goals.length === 0 && <span style={{ fontSize: 11, color: C.textDim }}>No goals yet — add some from the You tab.</span>}
+      </div>
+
+      <SL>Reflect</SL>
+      <Card>
+        <ReflectCard {...reflectProps} />
+      </Card>
+
+      <button onClick={saveEntry} style={{ width: "100%", marginTop: 8, padding: "15px 0", borderRadius: 14, background: saved ? C.green : C.yellow, color: "#000", border: "none", fontWeight: 900, fontSize: 16, cursor: "pointer", fontFamily: "inherit", transition: "background 0.3s" }}>
+        {saved ? "✓  Entry Saved" : "Save Today's Entry"}
+      </button>
+
+      {expanded && (
+        <div style={{ position: "fixed", inset: 0, background: C.bg, zIndex: 200, overflowY: "auto", maxWidth: 430, margin: "0 auto" }}>
+          <div style={{ padding: "calc(16px + env(safe-area-inset-top,0px)) 16px 40px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+              <button onClick={() => { setExpanded(false); setShowAttachMenu(false); }} style={iconBtnStyle}>←</button>
+              <div style={{ position: "relative" }}>
+                <button onClick={() => setShowAttachMenu(v => !v)} style={iconBtnStyle}>⋯</button>
+                {showAttachMenu && (
+                  <div style={{ position: "absolute", top: 42, right: 0, background: C.bgRaised, border: `1px solid ${C.borderMid}`, borderRadius: 12, padding: 6, zIndex: 20, display: "flex", flexDirection: "column", minWidth: 170, boxShadow: "0 8px 28px rgba(0,0,0,0.5)" }}>
+                    {settings.journalPhoto && <button onClick={() => journalPhotoInputRef.current && journalPhotoInputRef.current.click()} style={{ background: "transparent", border: "none", color: C.text, fontSize: 13, fontWeight: 600, textAlign: "left", padding: "10px 10px", cursor: "pointer", borderRadius: 8, fontFamily: "inherit" }}>📷 Add Photo</button>}
+                    {settings.video && <button onClick={() => journalVideoInputRef.current && journalVideoInputRef.current.click()} style={{ background: "transparent", border: "none", color: C.text, fontSize: 13, fontWeight: 600, textAlign: "left", padding: "10px 10px", cursor: "pointer", borderRadius: 8, fontFamily: "inherit" }}>🎬 Add Video</button>}
+                    {settings.music && <button onClick={addMusicTag} style={{ background: "transparent", border: "none", color: C.text, fontSize: 13, fontWeight: 600, textAlign: "left", padding: "10px 10px", cursor: "pointer", borderRadius: 8, fontFamily: "inherit" }}>🎵 Add Song</button>}
+                  </div>
+                )}
+                <input ref={journalPhotoInputRef} type="file" accept="image/*" onChange={handleJournalPhoto} style={{ display: "none" }} />
+                <input ref={journalVideoInputRef} type="file" accept="video/*" onChange={handleVideo} style={{ display: "none" }} />
+              </div>
+            </div>
+            <JournalFullEditor {...fullEditorProps} />
+            <button onClick={() => { saveEntry(); setExpanded(false); }} style={{ width: "100%", marginTop: 20, padding: "15px 0", borderRadius: 14, background: C.yellow, color: "#000", border: "none", fontWeight: 900, fontSize: 16, cursor: "pointer", fontFamily: "inherit" }}>
+              Save Entry
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showSched && (
+        <div style={{ position: "fixed", inset: 0, zIndex: 250, background: C.bg, display: "flex", flexDirection: "column", maxWidth: 430, margin: "0 auto", paddingTop: "env(safe-area-inset-top,0px)" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px" }}>
+            <span style={{ fontSize: 13, fontWeight: 800, color: C.textMid, letterSpacing: "0.08em" }}>TRAINING</span>
+            <button onClick={() => setShowSched(false)} aria-label="Close schedule" style={iconBtnStyle}>✕</button>
+          </div>
+          <iframe srcDoc={scheduleHtml()} title="Training schedule" style={{ flex: 1, width: "100%", border: "none", background: C.bg }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── JOURNAL TAB ────────────────────────────────────────────────────────────
+function JournalTab({ entries, jump, clearJump, goHome, deleteEntry, updateEntry }) {
+  const [selectedEntry, setSelectedEntry] = useState(null);
+  const [cameFromHome, setCameFromHome] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pinnedDate, setPinnedDate] = useState(null); // set when a jumped-to day has more than one entry
+  // The tab now stays mounted (so Home's draft state survives switching tabs),
+  // so react to a fresh jump — tapping a day on Home — whenever it arrives,
+  // rather than only once on mount, then consume it so it doesn't re-fire.
+  useEffect(() => {
+    if (jump) {
+      const dayEntries = entries.filter(e => sameDay(e.date, jump.date));
+      setCameFromHome(!!jump.fromHome);
+      if (dayEntries.length === 1) { setSelectedEntry(dayEntries[0]); setPinnedDate(null); }
+      else { setSelectedEntry(null); setPinnedDate(dayEntries.length > 1 ? jump.date : null); }
+      clearJump();
+    }
+  }, [jump]);
+  const [search, setSearch] = useState("");
+  const [dateFilter, setDateFilter] = useState("all");
+  const [moodFilter, setMoodFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
+
+  const formatDate = (d) => { const diff = Math.floor((TODAY - d) / 86400000); if (diff === 0) return "Today"; if (diff === 1) return "Yesterday"; return `${MONTH_NAMES[d.getMonth()]} ${d.getDate()}`; };
+  const formatTime = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const moodColor = (m) => m >= 8 ? C.yellow : m >= 6 ? C.textMid : C.red;
+  const moodEmoji = (m) => m >= 8 ? "🔥" : m >= 6 ? "😐" : "💀";
+  const [editing, setEditing] = useState(false);
+  const [editMood, setEditMood] = useState(5);
+  const [editText, setEditText] = useState("");
+  const startEdit = (e) => { setEditMood(e.mood); setEditText(e.text); setEditing(true); };
+  const saveEdit = (e) => {
+    const fields = { mood: editMood, text: editText, words: editText.split(/\s+/).filter(Boolean).length };
+    updateEntry(e.id, fields);
+    setSelectedEntry({ ...e, ...fields });
+    setEditing(false);
+  };
+
+  if (selectedEntry) {
+    const e = selectedEntry;
+    return (
+      <div className="view-in" style={{ padding: "0 0 28px" }}>
+        <div style={{ padding: "16px 16px 0" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+            <button onClick={() => { setEditing(false); if (cameFromHome) { goHome(); } else { setSelectedEntry(null); } setCameFromHome(false); }} style={{ background: "transparent", border: "none", color: C.yellow, fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "inherit", padding: 0 }}>← Back</button>
+            <div style={{ display: "flex", gap: 16 }}>
+              {!editing && <button onClick={() => startEdit(e)} style={{ background: "transparent", border: "none", color: C.textMid, fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit", padding: 0 }}>✎ Edit</button>}
+              <button onClick={() => setConfirmDelete(true)} style={{ background: "transparent", border: "none", color: C.red, fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit", padding: 0 }}>🗑 Delete</button>
+            </div>
+          </div>
+          {confirmDelete && (
+            <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 999, padding: 24 }} onClick={() => setConfirmDelete(false)}>
+              <div onClick={ev => ev.stopPropagation()} style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 16, padding: 20, maxWidth: 320, width: "100%" }}>
+                <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 8 }}>Delete this entry?</div>
+                <div style={{ fontSize: 13, color: C.textMid, lineHeight: 1.5, marginBottom: 18 }}>This can't be undone. Your journal entry from {formatDate(e.date)} at {formatTime(e.date)} will be permanently removed.</div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button onClick={() => setConfirmDelete(false)} style={{ flex: 1, background: C.bgRaised, border: `1px solid ${C.borderMid}`, color: C.text, fontWeight: 700, fontSize: 13, padding: "10px 0", borderRadius: 10, cursor: "pointer", fontFamily: "inherit" }}>Cancel</button>
+                  <button onClick={() => { deleteEntry(e.id); setConfirmDelete(false); if (cameFromHome) { goHome(); } else { setSelectedEntry(null); } setCameFromHome(false); }} style={{ flex: 1, background: C.red, border: "none", color: "#fff", fontWeight: 700, fontSize: 13, padding: "10px 0", borderRadius: 10, cursor: "pointer", fontFamily: "inherit" }}>Delete</button>
+                </div>
+              </div>
+            </div>
+          )}
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 11, color: C.textDim, fontWeight: 700, letterSpacing: "0.1em" }}>{formatDate(e.date).toUpperCase()} · {formatTime(e.date)}</div>
+              {editing ? (
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
+                  <span style={{ fontSize: 20 }}>{moodEmoji(editMood)}</span>
+                  <input type="range" min="1" max="10" value={editMood} onChange={ev => setEditMood(+ev.target.value)} style={{ width: 120 }} />
+                  <span style={{ fontSize: 14, fontWeight: 800 }}>{editMood}/10</span>
+                </div>
+              ) : (
+                <div style={{ fontSize: 26, fontWeight: 900, marginTop: 4 }}>{moodEmoji(e.mood)} {e.mood}/10</div>
+              )}
+            </div>
+            {!editing && e.habitsSnapshot && e.habitsSnapshot.length > 0 && (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 5, justifyContent: "flex-end", maxWidth: 160 }}>
+                {e.habitsSnapshot.map((h, i) => (
+                  <span key={i} style={{ fontSize: 10, fontWeight: 700, padding: "3px 7px", borderRadius: 999, whiteSpace: "nowrap", background: h.done ? C.green + "22" : C.red + "18", border: `1px solid ${h.done ? C.green : C.red}55`, color: h.done ? C.green : C.red }}>
+                    {h.icon || "•"} {h.name || "Habit"}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+          {editing && (
+            <div style={{ marginTop: 14 }}>
+              <textarea value={editText} onChange={ev => setEditText(ev.target.value)} rows={6} style={{ width: "100%", background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 12, padding: 12, color: C.text, fontSize: 14, lineHeight: 1.6, fontFamily: "inherit", resize: "vertical" }} />
+              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                <button onClick={() => setEditing(false)} style={{ flex: 1, background: C.bgRaised, border: `1px solid ${C.borderMid}`, color: C.text, fontWeight: 700, fontSize: 13, padding: "10px 0", borderRadius: 10, cursor: "pointer", fontFamily: "inherit" }}>Cancel</button>
+                <button onClick={() => saveEdit(e)} style={{ flex: 1, background: C.yellow, border: "none", color: "#000", fontWeight: 800, fontSize: 13, padding: "10px 0", borderRadius: 10, cursor: "pointer", fontFamily: "inherit" }}>Save Changes</button>
+              </div>
+            </div>
+          )}
+        </div>
+        {editing ? null : (() => {
+          const dayTasks = e.tasksSnapshot;
+          if (!dayTasks || !dayTasks.length) return null;
+          const hitCount = dayTasks.filter(t => t.done).length;
+          return (
+            <div style={{ margin: "16px 16px 0" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <Label style={{ marginBottom: 0 }}>Tasks that day</Label>
+                <span style={{ fontSize: 11, fontWeight: 700, color: C.textDim }}>{hitCount}/{dayTasks.length} done</span>
+              </div>
+              <Card>
+                {dayTasks.map((t, i) => (
+                  <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: i < dayTasks.length - 1 ? `1px solid ${C.border}` : "none" }}>
+                    <div style={{ width: 20, height: 20, borderRadius: 6, flexShrink: 0, border: `2px solid ${t.done ? C.green : C.red}`, background: t.done ? C.green : "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <span style={{ fontSize: 11, color: t.done ? "#000" : C.red, fontWeight: 900, lineHeight: 1 }}>{t.done ? "✓" : "✕"}</span>
+                    </div>
+                    <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: t.done ? C.textMid : C.text, textDecoration: t.done ? "line-through" : "none" }}>{t.text}</span>
+                  </div>
+                ))}
+              </Card>
+            </div>
+          );
+        })()}
+        {!editing && e.hasPhoto && <div style={{ margin: "16px 16px 0", height: 180, background: C.bgCard, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 8 }}><div style={{ fontSize: 40 }}>📸</div><div style={{ fontSize: 12, color: C.textDim }}>Progress photo · {formatDate(e.date)}</div></div>}
+        {!editing && e.hasAudio && <div style={{ margin: "16px 16px 0", display: "flex", alignItems: "center", gap: 12, background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 14, padding: "12px 14px" }}><div style={{ width: 36, height: 36, borderRadius: "50%", background: C.purple + "22", border: `1px solid ${C.purple}44`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>🎙</div><div><div style={{ fontSize: 12, fontWeight: 700 }}>Voice note</div><div style={{ fontSize: 11, color: C.textDim }}>{fmtS(e.audioDuration)}</div></div></div>}
+        {!editing && <div style={{ padding: "16px 16px 0" }}><div style={{ fontSize: 15, color: C.text, lineHeight: 1.75 }}>{e.text}</div><div style={{ fontSize: 11, color: C.textDim, marginTop: 8 }}>{e.words} words</div></div>}
+      </div>
+    );
+  }
+
+  const inRange = (d) => {
+    const days = Math.floor((TODAY - d) / 86400000);
+    if (dateFilter === "7d") return days <= 7;
+    if (dateFilter === "30d") return days <= 30;
+    if (dateFilter === "month") return d.getMonth() === TODAY.getMonth() && d.getFullYear() === TODAY.getFullYear();
+    return true;
+  };
+  const inMood = (m) => moodFilter === "all" || (moodFilter === "high" && m >= 8) || (moodFilter === "mid" && m >= 5 && m < 8) || (moodFilter === "low" && m < 5);
+  const inType = (e) => typeFilter === "all" || (typeFilter === "photo" && e.hasPhoto) || (typeFilter === "audio" && e.hasAudio);
+  const filtered = pinnedDate
+    ? entries.filter(e => sameDay(e.date, pinnedDate)).sort((a, b) => a.date - b.date)
+    : entries.filter(e => inRange(e.date) && inMood(e.mood) && inType(e) && (!search.trim() || e.text.toLowerCase().includes(search.toLowerCase())));
+
+  const avgMood = filtered.length ? (filtered.reduce((a, e) => a + e.mood, 0) / filtered.length).toFixed(1) : "—";
+  const totalWords = filtered.reduce((a, e) => a + e.words, 0);
+
+  return (
+    <div className="view-in" style={{ padding: "0 16px 28px" }}>
+      <div style={{ paddingTop: 24, marginBottom: 16 }}>
+        <div style={{ fontSize: 11, color: C.textDim, fontWeight: 600, letterSpacing: "0.1em" }}>{entries.length} ENTRIES</div>
+        <div style={{ fontSize: 34, fontWeight: 900, lineHeight: 1.1, marginTop: 4 }}>Your <span style={{ color: C.yellow }}>Entries.</span></div>
+      </div>
+
+      {pinnedDate && (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 10, padding: "9px 12px", marginBottom: 12 }}>
+          <span style={{ fontSize: 12, fontWeight: 700 }}>{filtered.length} entries · {formatDate(pinnedDate)}</span>
+          <button onClick={() => setPinnedDate(null)} style={{ background: "transparent", border: "none", color: C.yellow, fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>Show all</button>
+        </div>
+      )}
+
+      {!pinnedDate && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 8, marginBottom: 14 }}>
+        {[{ v: `🔥${currentStreak(entries)}`, l: "Streak" }, { v: filtered.length, l: "Entries" }, { v: avgMood, l: "Avg mood" }, { v: totalWords.toLocaleString(), l: "Words" }].map((s, i) => (
+          <div key={i} style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 6px", textAlign: "center" }}>
+            <div style={{ fontSize: 18, fontWeight: 900, color: C.yellow }}>{s.v}</div>
+            <div style={{ fontSize: 9, color: C.textDim, marginTop: 4, fontWeight: 600 }}>{s.l}</div>
+          </div>
+        ))}
+      </div>}
+
+      {!pinnedDate && (
+        <>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}>
+            <span style={{ fontSize: 14, color: C.textDim }}>🔍</span>
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search entries..." style={{ flex: 1, background: "transparent", border: "none", color: C.text, fontSize: 13, outline: "none", fontFamily: "inherit" }} />
+            {search && <button onClick={() => setSearch("")} style={{ background: "transparent", border: "none", color: C.textDim, fontSize: 16, cursor: "pointer" }}>×</button>}
+          </div>
+
+          <div style={{ display: "flex", gap: 6, marginBottom: 8, overflowX: "auto" }}>
+            {[["all", "All time"], ["7d", "Last 7 days"], ["30d", "Last 30 days"], ["month", "This month"]].map(([v, l]) => (
+              <FilterChip key={v} active={dateFilter === v} onClick={() => setDateFilter(v)}>{l}</FilterChip>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 6, marginBottom: 8, overflowX: "auto" }}>
+            {[["all", "Any mood"], ["high", "🔥 High"], ["mid", "😐 Mid"], ["low", "💀 Low"]].map(([v, l]) => (
+              <FilterChip key={v} active={moodFilter === v} onClick={() => setMoodFilter(v)}>{l}</FilterChip>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 6, marginBottom: 14, overflowX: "auto" }}>
+            {[["all", "All entries"], ["photo", "📸 Has photo"], ["audio", "🎙 Has audio"]].map(([v, l]) => (
+              <FilterChip key={v} active={typeFilter === v} onClick={() => setTypeFilter(v)}>{l}</FilterChip>
+            ))}
+          </div>
+        </>
+      )}
+
+      {filtered.length === 0 && <div style={{ textAlign: "center", padding: "40px 0", color: C.textDim, fontSize: 13 }}>{entries.length === 0 ? "No entries yet — save your first one from the Home tab." : "No entries match your filters."}</div>}
+
+      {filtered.map(e => (
+        <div key={e.id} className="row-tap" onClick={() => { setSelectedEntry(e); setCameFromHome(false); }} style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 14, padding: 14, marginBottom: 8, cursor: "pointer" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+            <div>
+              <div style={{ fontSize: 11, color: C.textDim, fontWeight: 700, letterSpacing: "0.08em" }}>{formatDate(e.date).toUpperCase()} · {formatTime(e.date)}</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
+                <span style={{ fontSize: 18 }}>{moodEmoji(e.mood)}</span>
+                <span style={{ fontSize: 16, fontWeight: 800, color: moodColor(e.mood) }}>{e.mood}/10</span>
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 5 }}>
+              {e.hasPhoto && <span style={{ fontSize: 12 }}>📸</span>}
+              {e.hasAudio && <span style={{ fontSize: 12 }}>🎙</span>}
+            </div>
+          </div>
+          <div style={{ fontSize: 13, color: C.textMid, lineHeight: 1.6, marginBottom: 10, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{e.text}</div>
+          {e.habitsTotal > 0 && <Chip color={e.habitsDone === e.habitsTotal ? C.green : C.yellow} size={10}>{e.habitsDone}/{e.habitsTotal} habits</Chip>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── Per-habit tracker ──────────────────────────────────────────────────────
+function HabitTracker({ habits, journalEntries }) {
+  const [activeId, setActiveId] = useState(habits[0]?.id);
+  useEffect(() => { if (!habits.find(h => h.id === activeId)) setActiveId(habits[0]?.id); }, [habits]);
+  if (!habits.length) return <Card><div style={{ fontSize: 12, color: C.textDim }}>Add a habit above to see its trend here.</div></Card>;
+  const habit = habits.find(h => h.id === activeId) || habits[0];
+  const days = buildHabitDays(habit.id, journalEntries);
+  const rate = Math.round((days.filter(d => d.done).length / days.length) * 100);
+  let trailingStreak = 0;
+  for (let i = days.length - 1; i >= 0; i--) { if (days[i].done) trailingStreak++; else break; }
+
+  return (
+    <Card>
+      <div style={{ display: "flex", gap: 6, overflowX: "auto", marginBottom: 14, paddingBottom: 2 }}>
+        {habits.map(h => (
+          <button key={h.id} onClick={() => setActiveId(h.id)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 9, background: activeId === h.id ? C.yellow : C.bgRaised, color: activeId === h.id ? "#000" : C.textMid, border: `1px solid ${activeId === h.id ? C.yellow : C.border}`, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", flexShrink: 0, whiteSpace: "nowrap" }}>
+            <span>{h.icon}</span>{h.name}
+          </button>
+        ))}
+      </div>
+      <div style={{ display: "flex", marginBottom: 14 }}>
+        {[["🔥" + habit.streak, "Current streak"], [rate + "%", "Last 30 days"], [trailingStreak + "d", "Trailing hits"]].map(([v, l]) => (
+          <div key={l} style={{ textAlign: "center", flex: 1 }}>
+            <div style={{ fontSize: 17, fontWeight: 900, color: l === "Trailing hits" ? C.green : C.text }}>{v}</div>
+            <div style={{ fontSize: 9, color: C.textDim, marginTop: 2 }}>{l}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(10,1fr)", gap: 4 }}>
+        {days.map((d, i) => (
+          <div key={i} title={d.date.toDateString()} style={{ aspectRatio: "1", borderRadius: 4, background: d.done ? C.yellow : C.bgRaised, border: `1px solid ${d.done ? C.yellow : C.border}` }} />
+        ))}
+      </div>
+      <div style={{ fontSize: 10, color: C.textDim, marginTop: 8 }}>Last 30 days, oldest → today</div>
+    </Card>
+  );
+}
+
+// ─── Settings panel ───────────────────────────────────────────────────────────
+function SettingsPanel({ settings, setSettings, onClose }) {
+  const rows = [
+    ["voice", "🎙", "Voice journaling", "Show the audio-note recorder"],
+    ["photo", "📸", "Progress photo", "Show the daily progress photo in Reflect"],
+    ["journalPhoto", "🖼", "Journal photos", "Add general photos inside your journal entry"],
+    ["video", "🎬", "Video attachments", "Allow videos in the journal entry"],
+    ["music", "🎵", "Song tagging", "Tag a song/soundtrack to an entry"],
+  ];
+  return (
+    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", zIndex: 300, display: "flex", alignItems: "flex-end", justifyContent: "center" }} onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 430, background: C.bgCard, borderTopLeftRadius: 20, borderTopRightRadius: 20, border: `1px solid ${C.border}`, padding: "20px 16px calc(24px + env(safe-area-inset-bottom,0px))" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+          <div style={{ fontSize: 18, fontWeight: 900 }}>Settings</div>
+          <button onClick={onClose} style={iconBtnStyle}>✕</button>
+        </div>
+        {rows.map(([key, icon, label, desc], i) => (
+          <div key={key} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: i < rows.length - 1 ? `1px solid ${C.border}` : "none" }}>
+            <span style={{ fontSize: 18 }}>{icon}</span>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13, fontWeight: 700 }}>{label}</div>
+              <div style={{ fontSize: 11, color: C.textDim, marginTop: 2 }}>{desc}</div>
+            </div>
+            <Toggle on={settings[key]} onClick={() => setSettings(s => ({ ...s, [key]: !s[key] }))} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── YOU TAB ────────────────────────────────────────────────────────────────
+function YouTab({ goals, setGoals, habits, setHabits, journalEntries, weightHistory, identity, setIdentity, onOpenSettings }) {
+  const calData = buildCalData(journalEntries);
+  const streak = currentStreak(journalEntries);
+  const [editingMission, setEditingMission] = useState(false);
+  const [editWhy, setEditWhy] = useState(identity.why);
+  const [editMissionText, setEditMissionText] = useState(identity.mission);
+  const [selectedDay, setSelectedDay] = useState(null);
+  const [moodRange, setMoodRange] = useState(7);
+  const [weightRange, setWeightRange] = useState(30);
+
+  const [manageHabits, setManageHabits] = useState(false);
+  const [newHabitName, setNewHabitName] = useState("");
+  const [newHabitIcon, setNewHabitIcon] = useState("✅");
+  const [manageGoals, setManageGoals] = useState(false);
+  const [newGoalText, setNewGoalText] = useState("");
+
+  const [calMonthOffset, setCalMonthOffset] = useState(0);
+  const calAnchor = new Date(TODAY.getFullYear(), TODAY.getMonth() + calMonthOffset, 1);
+  const year = calAnchor.getFullYear(); const month = calAnchor.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const scoreColor = (s) => s === "great" ? C.green : s === "ok" ? C.yellow : s === "bad" ? C.orange : C.bgRaised;
+  const cells = [...Array(firstDay).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
+
+  const moodData = Array.from({ length: moodRange }, (_, i) => {
+    const d = new Date(TODAY); d.setDate(TODAY.getDate() - (moodRange - 1 - i));
+    const key = dateKey(d);
+    return calData[key] ? { date: d, mood: calData[key].mood } : null;
+  }).filter(Boolean);
+  const moodAvg = moodData.length ? (moodData.reduce((a, e) => a + e.mood, 0) / moodData.length).toFixed(1) : "—";
+  const moodDelta = moodData.length ? moodData[moodData.length - 1].mood - moodData[0].mood : 0;
+
+  const weightData = weightHistory.slice(-weightRange);
+  const weightDelta = weightData.length ? Math.round((weightData[weightData.length - 1].weight - weightData[0].weight) * 10) / 10 : 0;
+  const weightStatus = !weightData.length ? { label: "No data", color: C.textDim } : Math.abs(weightDelta) < 0.5 ? { label: "Stable", color: C.green } : weightDelta > 0 ? { label: "Up", color: C.orange } : { label: "Down", color: C.blue };
+
+  const saveMission = () => { setIdentity({ why: editWhy, mission: editMissionText }); setEditingMission(false); };
+
+  // Habit CRUD
+  const updateHabit = (id, field, val) => setHabits(hs => hs.map(h => h.id === id ? { ...h, [field]: val } : h));
+  const deleteHabit = (id) => setHabits(hs => hs.filter(h => h.id !== id));
+  const addHabit = () => { if (!newHabitName.trim()) return; setHabits(hs => [...hs, { id: Date.now(), name: newHabitName, icon: newHabitIcon || "✅", streak: 0 }]); setNewHabitName(""); setNewHabitIcon("✅"); };
+  const habitReorder = useReorder(habits.length, (from, to) => setHabits(hs => reorderArray(hs, from, to)));
+
+  // Goal CRUD
+  const updateGoal = (id, field, val) => setGoals(gs => gs.map(g => g.id === id ? { ...g, [field]: val } : g));
+  const deleteGoal = (id) => setGoals(gs => gs.filter(g => g.id !== id));
+  const toggleGoalDone = (id) => setGoals(gs => gs.map(g => g.id === id ? { ...g, done: !g.done } : g));
+  const addGoal = () => {
+    if (!newGoalText.trim()) return;
+    const color = GOAL_COLORS[goals.length % GOAL_COLORS.length];
+    setGoals(gs => [...gs, { id: Date.now(), text: newGoalText, done: false, color }]);
+    setNewGoalText("");
+  };
+  const goalReorder = useReorder(goals.length, (from, to) => setGoals(gs => reorderArray(gs, from, to)));
+
+  return (
+    <div className="view-in" style={{ padding: "0 16px 28px" }}>
+      <div style={{ paddingTop: 28, display: "flex", alignItems: "center", gap: 16, marginBottom: 20 }}>
+        <div style={{ width: 72, height: 72, borderRadius: "50%", background: C.yellow, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, fontWeight: 900, color: "#000", flexShrink: 0, boxShadow: `0 0 30px ${C.yellowGlowStrong}` }}>J</div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 26, fontWeight: 900 }}>Jed</div>
+          <div style={{ fontSize: 12, color: C.textMid, marginTop: 4 }}>{journalEntries.length ? `Day ${journalEntries.length} · 🔥 ${streak}d streak` : "Day 1 · Start your streak"}</div>
+        </div>
+        <button onClick={onOpenSettings} style={iconBtnStyle}>⚙</button>
+      </div>
+
+      <Card glow style={{ display: "flex", alignItems: "center", gap: 18 }}>
+        <div style={{ fontSize: 44, flexShrink: 0 }}>🔥</div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 40, fontWeight: 900, color: C.yellow, lineHeight: 1 }}>{streak}<span style={{ fontSize: 18, fontWeight: 700, color: C.textMid }}> days</span></div>
+          <div style={{ fontSize: 11, color: C.textDim, marginTop: 4, fontWeight: 600 }}>Current streak — don't break it</div>
+        </div>
+      </Card>
+
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 22, marginBottom: 10 }}>
+        <Label>Mission</Label>
+        <button onClick={editingMission ? saveMission : () => setEditingMission(true)} style={{ background: editingMission ? C.yellow : C.bgCard, border: `1px solid ${editingMission ? C.yellow : C.borderMid}`, borderRadius: 9, padding: "5px 12px", color: editingMission ? "#000" : C.textMid, fontWeight: 700, fontSize: 11, cursor: "pointer", fontFamily: "inherit" }}>
+          {editingMission ? "Save" : "Edit"}
+        </button>
+      </div>
+      <Card>
+        {[["My Why", identity.why, editWhy, setEditWhy, C.yellow], ["Mission", identity.mission, editMissionText, setEditMissionText, C.purple]].map(([label, val, editVal, setEdit, color], idx) => (
+          <div key={label} style={{ marginBottom: idx < 1 ? 14 : 0, paddingBottom: idx < 1 ? 14 : 0, borderBottom: idx < 1 ? `1px solid ${C.border}` : "none" }}>
+            <div style={{ fontSize: 10, color: color, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{label}</div>
+            {editingMission
+              ? <textarea value={editVal} onChange={e => setEdit(e.target.value)} rows={3} placeholder={label === "My Why" ? "Why does this matter to you?" : "What are you building?"} style={{ width: "100%", background: C.bgRaised, border: `1px solid ${C.borderMid}`, borderRadius: 8, padding: "10px 12px", color: C.text, fontSize: 13, fontFamily: "inherit", lineHeight: 1.6, outline: "none", resize: "none", boxSizing: "border-box" }} />
+              : <div style={{ fontSize: 13, color: val ? C.text : C.textDim, lineHeight: 1.7 }}>{val || `Tap Edit to write your ${label.toLowerCase()}.`}</div>}
+          </div>
+        ))}
+      </Card>
+
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 22 }}>
+        <SL style={{ marginBottom: 0 }}>{MONTH_NAMES[month]} {year}</SL>
+        <div style={{ display: "flex", gap: 6 }}>
+          <button onClick={() => { setCalMonthOffset(o => o - 1); setSelectedDay(null); }} style={{ width: 26, height: 26, borderRadius: 8, background: C.bgCard, border: `1px solid ${C.borderMid}`, color: C.text, fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>‹</button>
+          <button onClick={() => { setCalMonthOffset(o => Math.min(0, o + 1)); setSelectedDay(null); }} disabled={calMonthOffset >= 0} style={{ width: 26, height: 26, borderRadius: 8, background: C.bgCard, border: `1px solid ${C.borderMid}`, color: C.text, fontSize: 13, cursor: calMonthOffset >= 0 ? "default" : "pointer", opacity: calMonthOffset >= 0 ? 0.3 : 1, display: "flex", alignItems: "center", justifyContent: "center" }}>›</button>
+        </div>
+      </div>
+      <Card>
+        <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginBottom: 10 }}>
+          {[["great", C.green], ["ok", C.yellow], ["bad", C.orange], ["miss", C.bgRaised]].map(([s, c]) => (
+            <div key={s} style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              <div style={{ width: 8, height: 8, borderRadius: 2, background: c, border: s === "miss" ? `1px solid ${C.border}` : "none" }} />
+              <span style={{ fontSize: 9, color: C.textDim, fontWeight: 600 }}>{s === "great" ? "All" : s === "ok" ? "Most" : s === "bad" ? "Some" : "None"}</span>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 4, marginBottom: 4 }}>
+          {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <div key={i} style={{ textAlign: "center", fontSize: 9, color: C.textDim, fontWeight: 700, paddingBottom: 4 }}>{d}</div>)}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 4 }}>
+          {cells.map((d, i) => {
+            if (!d) return <div key={i} />;
+            const key = `${year}-${month}-${d}`;
+            const day = calData[key];
+            const isToday = d === TODAY.getDate();
+            const isSelected = selectedDay === d;
+            return (
+              <div key={i} className="row-tap" onClick={() => setSelectedDay(isSelected ? null : d)} style={{ aspectRatio: "1", borderRadius: 8, background: day ? scoreColor(day.score) : C.bgRaised, border: isToday ? `2px solid ${C.yellow}` : isSelected ? `2px solid ${C.text}` : `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+                <span style={{ fontSize: 11, fontWeight: isToday ? 900 : 600, color: day && day.score !== "miss" ? "#000" : C.textDim }}>{d}</span>
+              </div>
+            );
+          })}
+        </div>
+        {selectedDay && (() => {
+          const key = `${year}-${month}-${selectedDay}`;
+          const day = calData[key];
+          if (!day) return null;
+          return (
+            <div style={{ marginTop: 10, background: C.bgRaised, border: `1px solid ${C.yellow}44`, borderRadius: 12, padding: "12px 14px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <div style={{ fontSize: 13, fontWeight: 800 }}>{MONTH_NAMES[month]} {selectedDay}</div>
+                <button onClick={() => setSelectedDay(null)} style={{ background: "transparent", border: "none", color: C.textDim, fontSize: 16, cursor: "pointer" }}>×</button>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-around" }}>
+                <div style={{ textAlign: "center" }}><div style={{ fontSize: 13, fontWeight: 800, color: C.yellow }}>{day.mood}/10</div><div style={{ fontSize: 9, color: C.textDim, marginTop: 2 }}>Mood</div></div>
+                <div style={{ textAlign: "center" }}><div style={{ fontSize: 13, fontWeight: 800, color: C.green }}>{day.summary}</div><div style={{ fontSize: 9, color: C.textDim, marginTop: 2 }}>Habits</div></div>
+              </div>
+            </div>
+          );
+        })()}
+      </Card>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 6 }}>
+        {[["🔥", "Best streak", "—"], ["✅", "All habits hit", "—"], ["⚡", "Completion rate", "—"], ["📈", "vs last month", "—"]].map(([ic, l, v]) => (
+          <div key={l} style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 14px" }}>
+            <div style={{ fontSize: 18, marginBottom: 4 }}>{ic}</div>
+            <div style={{ fontSize: 13, fontWeight: 700 }}>{v}</div>
+            <div style={{ fontSize: 10, color: C.textDim, marginTop: 2 }}>{l}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* ── Habits management ── */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 22, marginBottom: 10 }}>
+        <Label>Manage Habits</Label>
+        <button onClick={() => setManageHabits(m => !m)} style={manageBtnStyle(manageHabits)}>{manageHabits ? "Done" : "Edit"}</button>
+      </div>
+      <Card>
+        <div ref={habitReorder.containerRef}>
+        {habits.map((h, i) => (
+          <div key={h.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0", borderBottom: i < habits.length - 1 ? `1px solid ${C.border}` : "none", ...habitReorder.rowStyle(i) }}>
+            <DragHandle reorder={habitReorder} index={i} />
+            {manageHabits ? (
+              <>
+                <input value={h.icon} onChange={e => updateHabit(h.id, "icon", e.target.value)} style={{ ...miniInputStyle, width: 40, textAlign: "center", padding: "6px 2px" }} />
+                <input value={h.name} onChange={e => updateHabit(h.id, "name", e.target.value)} style={{ ...miniInputStyle, flex: 1 }} />
+                <button onClick={() => deleteHabit(h.id)} style={{ background: "transparent", border: "none", color: C.red, fontSize: 20, cursor: "pointer", lineHeight: 1 }}>×</button>
+              </>
+            ) : (
+              <>
+                <span style={{ fontSize: 18 }}>{h.icon}</span>
+                <div style={{ flex: 1 }}><div style={{ fontSize: 13, fontWeight: 600 }}>{h.name}</div></div>
+                <span style={{ fontSize: 11, color: C.yellow }}>🔥 {h.streak}d</span>
+              </>
+            )}
+          </div>
+        ))}
+        </div>
+        {habits.length === 0 && <div style={{ fontSize: 12, color: C.textDim, padding: "8px 0" }}>No habits yet — add one below.</div>}
+        {manageHabits && (
+          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+            <input value={newHabitIcon} onChange={e => setNewHabitIcon(e.target.value)} placeholder="🔥" style={{ ...miniInputStyle, width: 44, textAlign: "center", padding: "9px 4px" }} />
+            <input value={newHabitName} onChange={e => setNewHabitName(e.target.value)} onKeyDown={e => e.key === "Enter" && addHabit()} placeholder="New habit..." style={{ ...miniInputStyle, flex: 1, padding: "9px 12px" }} />
+            <button onClick={addHabit} style={{ background: C.yellow, color: "#000", border: "none", borderRadius: 8, width: 36, fontWeight: 900, fontSize: 18, cursor: "pointer", flexShrink: 0 }}>+</button>
+          </div>
+        )}
+      </Card>
+
+      <HabitTracker habits={habits} journalEntries={journalEntries} />
+
+      {/* ── Goals management + tracking — all pegged to the current quarter ── */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 22, marginBottom: 2 }}>
+        <Label style={{ marginBottom: 0 }}>Q{CURRENT_QUARTER} Goals · {goals.filter(g => g.done).length}/{goals.length} complete</Label>
+        <button onClick={() => setManageGoals(m => !m)} style={manageBtnStyle(manageGoals)}>{manageGoals ? "Done" : "Edit"}</button>
+      </div>
+      <div style={{ fontSize: 11, color: QUARTER_DAYS_LEFT <= 14 ? C.red : C.textDim, marginBottom: 10 }}>{QUARTER_DAYS_LEFT} days left in Q{CURRENT_QUARTER}</div>
+      <div ref={goalReorder.containerRef}>
+      {goals.map((g, i) => (
+        <div key={g.id} style={{ background: C.bgCard, border: `1px solid ${g.done ? g.color + "55" : C.border}`, borderRadius: 12, padding: "12px 14px", marginBottom: 8, display: "flex", alignItems: "flex-start", gap: 8, ...goalReorder.rowStyle(i) }}>
+          <DragHandle reorder={goalReorder} index={i} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+          {manageGoals ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <input value={g.text} onChange={e => updateGoal(g.id, "text", e.target.value)} style={{ ...miniInputStyle }} />
+              <button onClick={() => deleteGoal(g.id)} style={{ alignSelf: "flex-end", background: "transparent", border: "none", color: C.red, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Delete</button>
+            </div>
+          ) : (
+            <>
+              <div className="row-tap" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4, padding: "2px 4px", margin: "0 -4px 4px" }} onClick={() => toggleGoalDone(g.id)}>
+                <div style={{ width: 8, height: 8, borderRadius: "50%", background: g.done ? C.green : g.color, flexShrink: 0 }} />
+                <span style={{ fontSize: 14, fontWeight: 700, flex: 1, textDecoration: g.done ? "line-through" : "none", color: g.done ? C.green : C.text, cursor: "pointer" }}>{g.done ? "🥳 " : ""}{g.text}</span>
+                <div className="goal-check" style={{ width: 26, height: 26, borderRadius: 8, border: `2px solid ${g.done ? C.green : C.borderMid}`, background: g.done ? C.green : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, cursor: "pointer" }}>
+                  {g.done && <span style={{ fontSize: 14, color: "#000", fontWeight: 900, lineHeight: 1 }}>✓</span>}
+                </div>
+              </div>
+              <div style={{ fontSize: 10, color: g.done ? C.textDim : (QUARTER_DAYS_LEFT <= 14 ? C.red : C.textDim), marginTop: 2 }}>{g.done ? "Completed" : `${QUARTER_DAYS_LEFT} days left in Q${CURRENT_QUARTER}`}</div>
+            </>
+          )}
+          </div>
+        </div>
+      ))}
+      </div>
+      {goals.length === 0 && !manageGoals && <div style={{ fontSize: 12, color: C.textDim, marginBottom: 8 }}>No goals yet — tap Edit to add some.</div>}
+      {manageGoals && (
+        <Card>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <input value={newGoalText} onChange={e => setNewGoalText(e.target.value)} onKeyDown={e => e.key === "Enter" && addGoal()} placeholder="New goal..." style={{ ...miniInputStyle, padding: "9px 12px" }} />
+            <div style={{ fontSize: 11, color: C.textDim }}>Every goal runs through the end of Q{CURRENT_QUARTER} — {QUARTER_DAYS_LEFT}d left. No numbers to fuss with, just mark it done.</div>
+            <button onClick={addGoal} style={{ background: C.yellow, color: "#000", border: "none", borderRadius: 8, padding: "9px 0", fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>+ Add Goal</button>
+          </div>
+        </Card>
+      )}
+
+      <SL>Mood Trend</SL>
+      <Card>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          <select value={moodRange} onChange={e => setMoodRange(+e.target.value)} style={selectStyle}>
+            {RANGE_OPTIONS.map(o => <option key={o} value={o}>{o}D</option>)}
+          </select>
+          <Chip color={moodDelta >= 0 ? C.green : C.red} size={11}>{moodDelta >= 0 ? "+" : ""}{moodDelta} vs start</Chip>
+        </div>
+        <div style={{ fontSize: 22, fontWeight: 900, marginBottom: 8 }}>{moodAvg} <span style={{ fontSize: 12, color: C.textMid, fontWeight: 400 }}>avg</span></div>
+        <InteractiveChart data={moodData} valueKey="mood" color={C.yellow} height={56} unit="/10" />
+      </Card>
+
+      <SL>Bodyweight</SL>
+      <Card>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          <select value={weightRange} onChange={e => setWeightRange(+e.target.value)} style={selectStyle}>
+            {RANGE_OPTIONS.map(o => <option key={o} value={o}>{o}D</option>)}
+          </select>
+          <Chip color={weightStatus.color} size={11}>{weightData.length ? `${weightStatus.label} (${weightDelta >= 0 ? "+" : ""}${weightDelta} lbs)` : weightStatus.label}</Chip>
+        </div>
+        <div style={{ fontSize: 28, fontWeight: 900, marginBottom: 8 }}>{weightData.length ? weightData[weightData.length - 1].weight : "—"} <span style={{ fontSize: 14, color: C.textMid, fontWeight: 400 }}>lbs</span></div>
+        <InteractiveChart data={weightData} valueKey="weight" color={C.blue} height={56} unit=" lbs" />
+      </Card>
+    </div>
+  );
+}
+
+// ─── APP ROOT ─────────────────────────────────────────────────────────────────
+const STORAGE_KEY = "discipline-app-v1";
+const DRAFT_KEY = "discipline-app-draft-v1";
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    p.journalEntries = (p.journalEntries || []).map(e => ({ ...e, date: new Date(e.date) }));
+    p.weightHistory = (p.weightHistory || []).map(w => ({ ...w, date: new Date(w.date) }));
+    return p;
+  } catch { return null; }
+}
+// Today's in-progress Home tab state (tasks, mood, draft journal text, weight
+// input, habit checkmarks) used to live only in memory and vanished the moment
+// the app was closed. This loads it back from local storage. Mood/journal
+// text/etc. are specific to the day they were written, so once the calendar
+// day has actually changed those reset — but unfinished tasks are exactly the
+// thing that's supposed to carry over, so they're pulled forward here (marked
+// `carry` + a `missedDays` count) instead of being wiped along with everything
+// else.
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (d.day === TODAY.toDateString()) return d;
+    const prevDay = new Date(d.day);
+    const daysElapsed = Math.max(1, Math.round((new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate()) - new Date(prevDay.getFullYear(), prevDay.getMonth(), prevDay.getDate())) / 86400000));
+    const carried = (d.tasks || []).filter(t => !t.done).map(t => ({ ...t, carry: true, missedDays: (t.missedDays || 0) + daysElapsed }));
+    return { day: TODAY.toDateString(), tasks: carried, mood: 5, journalText: "", habitsDone: {}, weightInput: "", progressPhoto: null, journalPhoto: null, musicTag: "" };
+  } catch { return null; }
+}
+
+function App() {
+  const saved = loadSaved();
+  const [tab, setTab] = useState("home");
+  const [goals, setGoals] = useState(saved?.goals ?? INIT_GOALS);
+  const [habits, setHabits] = useState(saved?.habits ?? INIT_HABITS);
+  const [journalEntries, setJournalEntries] = useState(saved?.journalEntries ?? []);
+  const [weightHistory, setWeightHistory] = useState(saved?.weightHistory ?? []);
+  const [identity, setIdentity] = useState(saved?.identity ?? { why: "", mission: "" });
+  const [settings, setSettings] = useState(saved?.settings ?? { voice: true, photo: true, journalPhoto: true, video: true, music: true });
+  const [showSettings, setShowSettings] = useState(false);
+  const [jump, setJump] = useState(null); // { date, fromHome }
+
+  // Persist everything durable (habits, goals, entries, weigh-ins, mission,
+  // settings) to this device's local storage on every change, so it survives
+  // a refresh or fully closing the app. The in-progress "today" draft on the
+  // Home tab (unsaved tasks/mood/journal text) is intentionally left out —
+  // it's finalized by hitting Save, same as before.
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ goals, habits, journalEntries, weightHistory, identity, settings })); } catch {}
+  }, [goals, habits, journalEntries, weightHistory, identity, settings]);
+
+  const goToDay = (d) => { setJump({ date: d, fromHome: true }); setTab("journal"); };
+
+  // Journal entries: always append, so you can log more than one entry on the
+  // same day instead of the second save overwriting the first.
+  const addEntry = (entry) => setJournalEntries(es => [...es, entry]);
+  const updateEntry = (id, fields) => setJournalEntries(es => es.map(e => e.id === id ? { ...e, ...fields } : e));
+  const deleteEntry = (id) => setJournalEntries(es => es.filter(e => e.id !== id));
+  // Weigh-ins stay upsert-by-day: saving twice in one day updates that day's
+  // weight instead of creating a duplicate data point.
+  const addWeight = (w) => setWeightHistory(ws => { const i = ws.findIndex(x => sameDay(x.date, w.date)); if (i >= 0) { const c = [...ws]; c[i] = w; return c; } return [...ws, w]; });
+
+  const TABS = [
+    { key: "home", icon: "⚡", label: "Journal" },
+    { key: "journal", icon: "📓", label: "Entries" },
+    { key: "you", icon: "◎", label: "You" },
+  ];
+
+  return (
+    <div style={{ background: C.bg, minHeight: "100vh", maxWidth: 430, margin: "0 auto", fontFamily: "'Inter',system-ui,sans-serif", color: C.text, display: "flex", flexDirection: "column", paddingTop: "env(safe-area-inset-top,0px)" }}>
+      <div style={{ flex: 1, overflowY: "auto", paddingBottom: 88, scrollbarWidth: "none" }}>
+        {/* All three tabs stay mounted, just shown/hidden via display — this is
+            what keeps a half-filled Home tab (tasks, draft journal, mood) intact
+            when you switch away and back, instead of remounting from scratch. */}
+        <div style={{ display: tab === "home" ? "block" : "none" }}>
+          <HomeTab habits={habits} setHabits={setHabits} goals={goals} setGoals={setGoals} settings={settings} goToDay={goToDay} journalEntries={journalEntries} addEntry={addEntry} addWeight={addWeight} />
+        </div>
+        <div style={{ display: tab === "journal" ? "block" : "none" }}>
+          <JournalTab entries={journalEntries} jump={jump} clearJump={() => setJump(null)} goHome={() => setTab("home")} deleteEntry={deleteEntry} updateEntry={updateEntry} />
+        </div>
+        <div style={{ display: tab === "you" ? "block" : "none" }}>
+          <YouTab goals={goals} setGoals={setGoals} habits={habits} setHabits={setHabits} journalEntries={journalEntries} weightHistory={weightHistory} identity={identity} setIdentity={setIdentity} onOpenSettings={() => setShowSettings(true)} />
+        </div>
+      </div>
+
+      <nav style={{ position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 430, background: "#0D0D0D", borderTop: `1px solid ${C.border}`, display: "flex", justifyContent: "space-around", alignItems: "center", padding: "10px 0 calc(22px + env(safe-area-inset-bottom,0px))", zIndex: 100 }}>
+        {TABS.map(t => (
+          <button key={t.key} onClick={() => setTab(t.key)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, background: "none", border: "none", cursor: "pointer", padding: "4px 24px", color: tab === t.key ? C.yellow : C.textDim, transition: "color 0.15s" }}>
+            <span style={{ fontSize: 22 }}>{t.icon}</span>
+            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.06em" }}>{t.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      {showSettings && <SettingsPanel settings={settings} setSettings={setSettings} onClose={() => setShowSettings(false)} />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
 <script>
-const CATS={Food:'#e8833a',Entertainment:'#8b5cf6',Transport:'#3b82f6',Shopping:'#ec4899',Bills:'#64748b',Health:'#22c55e',Other:'#a3a3a3'};
-const $=id=>document.getElementById(id);
-let data=[],sel=null;
-try{data=JSON.parse(localStorage.getItem('exp')||'[]')}catch(e){data=[]}
-const save=()=>{try{localStorage.setItem('exp',JSON.stringify(data))}catch(e){}};
-const money=n=>'$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-const sod=d=>{d=new Date(d);d.setHours(0,0,0,0);return d};
-function start(p){const n=sod(new Date());
- if(p==='today')return n;
- if(p==='week'){n.setDate(n.getDate()-((n.getDay()+6)%7));return n}
- if(p==='month'){n.setDate(1);return n}
- if(p==='year'){n.setMonth(0,1);return n}
- return new Date(0)}
-const inRange=(p)=>data.filter(e=>e.t>=start(p).getTime());
-const sum=a=>a.reduce((s,e)=>s+e.a,0);
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
-// tabs
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
- [0,1,2].forEach(i=>$('t'+i).hidden=i!=b.dataset.t);
- render();window.scrollTo(0,0)});
-
-// add tab
-$('chips').innerHTML=Object.keys(CATS).map(c=>`<button class="chip" aria-pressed="false" data-c="${c}">${c}</button>`).join('');
-$('chips').onclick=e=>{const c=e.target.dataset.c;if(!c)return;sel=c;
- document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c));check()};
-const check=()=>$('add').disabled=!(parseFloat($('amt').value)>0&&sel);
-$('amt').oninput=check;
-$('add').onclick=()=>{const a=parseFloat($('amt').value);if(!(a>0)||!sel)return;
- data.push({id:Date.now(),a:Math.round(a*100)/100,c:sel,n:$('note').value.trim(),t:Date.now()});save();
- $('msg').textContent='Added '+money(a)+' to '+sel;
- $('amt').value='';$('note').value='';sel=null;
- document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',false));check();
- setTimeout(()=>$('msg').textContent='',2500)};
-
-// entries tab
-$('cat').innerHTML='<option value="">All categories</option>'+Object.keys(CATS).map(c=>`<option>${c}</option>`).join('');
-$('per').onchange=$('cat').onchange=renderEntries;
-$('list').onclick=e=>{const id=e.target.dataset.del;if(!id)return;
- data=data.filter(x=>x.id!=id);save();renderEntries()};
-function renderEntries(){
- let a=inRange($('per').value);const c=$('cat').value;if(c)a=a.filter(e=>e.c===c);
- a.sort((x,y)=>y.t-x.t);
- $('lbl').textContent='Spent · '+$('per').selectedOptions[0].text.toLowerCase()+(c?' · '+c:'');
- $('tot').textContent=money(sum(a));
- $('list').innerHTML=a.length?a.map(e=>`<div class="entry"><i class="dot" style="background:${CATS[e.c]}"></i>
-  <div class="m"><b>${e.c}</b><span>${new Date(e.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}${e.n?' · '+esc(e.n):''}</span></div>
-  <b>${money(e.a)}</b><button class="x" data-del="${e.id}" aria-label="Delete entry">×</button></div>`).join('')
-  :'<div class="empty">No expenses here yet.</div>'}
-
-// stats tab
-$('per2').onchange=renderStats;
-function renderStats(){
- const d=sum(inRange('today')),w=sum(inRange('week')),m=sum(inRange('month'));
- const days=Math.max(1,new Date().getDate());
- $('kpis').innerHTML=[['Today',d],['This week',w],['This month',m],['Daily average (month)',m/days]]
-  .map(([l,v])=>`<div class="card"><div class="mute">${l}</div><b style="font-size:20px">${money(v)}</b></div>`).join('');
- const last=[...Array(7)].map((_,i)=>{const x=sod(new Date());x.setDate(x.getDate()-6+i);
-  const s=x.getTime(),e=s+864e5;return{l:x.toLocaleDateString(undefined,{weekday:'short'}).slice(0,2),v:sum(data.filter(z=>z.t>=s&&z.t<e))}});
- const mx=Math.max(1,...last.map(x=>x.v));
- $('days').innerHTML=last.map(x=>`<div title="${money(x.v)}">${x.v?Math.round(x.v):''}<i style="height:${x.v/mx*80}%"></i>${x.l}</div>`).join('');
- const a=inRange($('per2').value),tot=sum(a);
- const by=Object.keys(CATS).map(c=>({c,v:sum(a.filter(e=>e.c===c))})).filter(x=>x.v).sort((x,y)=>y.v-x.v);
- $('bars').innerHTML=by.length?by.map(x=>`<div class="bar"><span class="l">${x.c}</span><span class="t"><i style="width:${x.v/by[0].v*100}%;background:${CATS[x.c]}"></i></span><span class="v">${Math.round(x.v/tot*100)}%<br><small class="mute">${money(x.v)}</small></span></div>`).join('')
-  :'<div class="empty">Add some expenses to see the breakdown.</div>'}
-
-function render(){renderEntries();renderStats()}
-render();
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => { navigator.serviceWorker.register("service-worker.js").catch(() => {}); });
+  }
 </script>
 </body>
 </html>
